@@ -108,7 +108,7 @@ function listenFresh(spec: BoxSpec, probes: readonly ProbeAction[], r: Rng, tool
   return { ears, truth: fullValue(box), deeper: box.layers.length > 1, shellMass: SHELL[box.shell].mass };
 }
 
-export function experimentRead(n: number, seed = 11): ReadRow[] {
+export function experimentRead(n: number, seed = 11, tools: Tools = NO_TOOLS): ReadRow[] {
   const groups: [string, BoxSpec][] = [
     ['委托·第一幕', { kind: 'commission', act: 1 }],
     ['盲拍·第二幕', { kind: 'auction', act: 2 }],
@@ -119,13 +119,13 @@ export function experimentRead(n: number, seed = 11): ReadRow[] {
   const rows: ReadRow[] = [];
   for (const [name, spec] of groups) {
     const r = createRng(seed + name.length * 31);
-    const model = modelFor(spec, 0);
+    const model = modelFor(spec, 0, tools);
     const truth: number[] = [];
     const est: number[] = [];
     let deeperHit = 0;
     let deeperCount = 0;
     for (let i = 0; i < n; i++) {
-      const s = listenFresh(spec, all, r, NO_TOOLS);
+      const s = listenFresh(spec, all, r, tools);
       const p = predict(model, s.ears, s.shellMass);
       truth.push(s.truth);
       est.push(p.value);
@@ -140,7 +140,7 @@ export function experimentRead(n: number, seed = 11): ReadRow[] {
       const ys: number[] = [];
       const r2 = createRng(seed * 7 + one.length);
       for (let i = 0; i < n; i++) {
-        const s = listenFresh(spec, [one], r2, NO_TOOLS);
+        const s = listenFresh(spec, [one], r2, tools);
         xs.push(features(s.ears, s.shellMass));
         ys.push(s.truth);
       }

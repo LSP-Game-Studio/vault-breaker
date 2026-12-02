@@ -1,5 +1,5 @@
 // pnpm sim [每格多少单] [--only A|B|C|D|E]：把验收表 A–E 打出来（docs/设计.md 里的数就是从这里抄的）。
-import { totalSink } from '@vault/kernel';
+import { NO_TOOLS, totalSink } from '@vault/kernel';
 import { campaign, experimentAuction, experimentPolicy, experimentRead } from './play';
 import type { Policy } from './bot';
 
@@ -16,6 +16,8 @@ if (want('A')) {
   for (const r of experimentRead(n)) {
     console.log(`${r.group.padEnd(10)} ${money(r.meanValue).padStart(8)}   ${pct(r.errPrior).padStart(7)}     ${pct(r.errRead).padStart(6)}    ${r.corr.toFixed(2)}   |   ${pct(r.deeperBase)} → ${pct(r.deeperRead)}     |  ${pct(r.single.heft!)} / ${pct(r.single.shake!)} / ${pct(r.single.tiltL!)} / ${pct(r.single.knockBottom!)}`);
   }
+  console.log('带着听诊器（动静放大一倍）：读四下的误差 / 下面还有一格');
+  for (const r of experimentRead(n, 11, { ...NO_TOOLS, scope: true })) console.log(`${r.group.padEnd(10)} ${pct(r.errRead).padStart(6)}   /   ${pct(r.deeperRead)}`);
 }
 
 if (want('B')) {
