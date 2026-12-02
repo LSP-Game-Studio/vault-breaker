@@ -15,7 +15,7 @@ declare global {
     __ready?: boolean;
     __error?: string;
     __game?: GameApi;
-    __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; mats: readonly Mat[] };
+    __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; knock(shell: Shell, seed: number, layers: number): Promise<Record<string, number>>; mats: readonly Mat[] };
   }
 }
 
@@ -56,6 +56,15 @@ function useGeneratedAudio(sound: SynthSound): void {
 function audioProbe(): NonNullable<Window['__audio']> {
   return {
     mats: MATS,
+    // 敲箱底：随便一只有 layers 层的箱子
+    knock: async (shell, seed, layers) => {
+      const r = createRng(seed);
+      const box = generateBox(r, { kind: 'auction', act: 2, layers });
+      box.shell = shell;
+      const trace = probe(box, 'knockBottom', { scope: false, openLayer: -1 }, r);
+      const f = await renderTraceFeatures(trace, shell);
+      return { ...f, events: trace.events.length };
+    },
     render: async (mat, action, shell, seed) => {
       const r = createRng(seed);
       const box = generateBox(r, { kind: 'auction', act: 2, layers: 1 });

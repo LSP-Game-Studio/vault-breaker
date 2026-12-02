@@ -191,6 +191,7 @@ export class Game implements HudHost {
     o.sound.ambience(0);
     game.attachInput();
     game.layout();
+    if (game.meta.jobs === 0) game.say('接一单试试。按 H 看怎么读一只封着的箱子。', C.brass, 6);
     r.warm();
     await r.ready();
     return game;
@@ -618,7 +619,7 @@ export class Game implements HudHost {
       const step = (area.width - 10) / TRACE_N;
       const hmax = area.height - 12;
       for (let i = 0; i < n; i++) {
-        const v = Math.min(1, tr.env[i]! * 1.15);
+        const v = 1 - Math.exp(-tr.env[i]! * 1.5);
         if (v < 0.01) continue;
         const x = area.x + 5 + (i + 0.5) * step;
         s.line({ x0: x, y0: base, x1: x, y1: base - v * hmax, width: Math.max(1.4, step * 0.72), color: [0.91, 0.85, 0.69, 0.95] });

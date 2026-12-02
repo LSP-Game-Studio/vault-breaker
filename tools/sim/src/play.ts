@@ -303,7 +303,7 @@ export function campaign(seed: number, maxJobs = 900): Campaign {
     const order: JobKind[] = m.act === 1 ? ['commission'] : m.act === 2 ? ['site', 'auction', 'commission'] : ['black', 'site', 'auction', 'commission'];
     const want = order[m.jobs % order.length]!;
     const offer = m.offers.find((o) => o.kind === want && o.entry <= m.cash && (o.rich === 1 || m.cash > 20000)) ?? m.offers.find((o) => o.entry <= m.cash && o.rich === 1) ?? m.offers[0]!;
-    const before = m.cash;
+    let net = 0;
     const taken = takeOffer(m, offer.id);
     if (!taken.ok) throw new Error(taken.why);
     const rate = rateOf(offer.kind, m.up.front) * (1 + 0.04 * m.up.cabinet);
@@ -322,16 +322,16 @@ export function campaign(seed: number, maxJobs = 900): Campaign {
       const res = runAuction(a, Math.min(est * 0.6, m.cash * 0.7));
       if (res === 'won' && payAuction(m, a)) {
         seconds += playJob(a.job, pol, r, { rich: offer.rich, rate, preRead: est }).seconds;
-        settle(m, offer, a.job, a.price);
+        net = settle(m, offer, a.job, a.price).total - a.price;
       } else settle(m, offer, null);
     } else {
       seconds += playJob(taken.job, pol, r, { fee: offer.fee, rate }).seconds;
-      settle(m, offer, taken.job);
+      net = settle(m, offer, taken.job).total - offer.entry;
     }
     seconds += 20; // 接单、看结算、逛铺子
     const k = (out.byKind[offer.kind] ??= { n: 0, net: 0 });
     k.n++;
-    k.net += m.cash - before;
+    k.net += net;
     if (out.act2At < 0 && m.act >= 2) out.act2At = m.jobs;
     if (out.act3At < 0 && m.act >= 3) out.act3At = m.jobs;
     // 买东西：按顺序，留两期房租的底

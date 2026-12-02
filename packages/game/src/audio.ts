@@ -116,10 +116,10 @@ export function playEvent(ac: AC, out: AudioNode, e: ProbeEvent, when: number, s
   }
   if (e.kind === 'slosh' || mat === 'liquid') {
     // 液体：一阵慢起慢落的晃荡，带两个往上跑的小泡
-    noise(ac, dest, when, 'bandpass', 380, 760, 1.6, a * 1.0, 0.09, 0.3);
-    noise(ac, dest, when + 0.12, 'bandpass', 520, 320, 2.2, a * 0.6, 0.08, 0.26);
-    tone(ac, dest, when + 0.06 + w * 0.05, 420, 760, a * 0.3, 0.02, 0.07);
-    tone(ac, dest, when + 0.2 + w * 0.05, 520, 900, a * 0.22, 0.02, 0.06);
+    noise(ac, dest, when, 'bandpass', 380, 760, 1.6, a * 2.6, 0.09, 0.3);
+    noise(ac, dest, when + 0.12, 'bandpass', 520, 320, 2.2, a * 1.6, 0.08, 0.26);
+    tone(ac, dest, when + 0.06 + w * 0.05, 420, 760, a * 0.8, 0.02, 0.07);
+    tone(ac, dest, when + 0.2 + w * 0.05, 520, 900, a * 0.6, 0.02, 0.06);
     return;
   }
   if (mat === 'coin') {
@@ -133,14 +133,16 @@ export function playEvent(ac: AC, out: AudioNode, e: ProbeEvent, when: number, s
   }
   if (mat === 'cash') {
     // 纸钞：一下很闷的"噗"，没有余音
-    noise(ac, dest, when, 'lowpass', 520, 260, 0.6, a * 2.2, 0.006, 0.07);
-    tone(ac, dest, when, 150, 95, a * 0.9, 0.006, 0.05);
+    noise(ac, dest, when, 'lowpass', 520, 260, 0.6, a * 2.0, 0.006, 0.07);
+    tone(ac, dest, when, 150, 95, a * 0.6, 0.006, 0.05);
+    // 纸的沙沙：中频的一小撮，和金砖那种纯低频的闷撞分开
+    noise(ac, dest, when + 0.004, 'bandpass', 1500, 1100, 0.9, a * 1.3, 0.004, 0.05);
     return;
   }
   // 金砖：低而短的一声闷撞，前面带一点硬
-  tone(ac, dest, when, 96, 58, a * 1.5, 0.003, 0.16);
-  tone(ac, dest, when, 190, 120, a * 0.5, 0.002, 0.07);
-  noise(ac, dest, when, 'lowpass', 420, 180, 0.7, a * 0.9, 0.002, 0.045);
+  tone(ac, dest, when, 96, 58, a * 1.0, 0.003, 0.16);
+  tone(ac, dest, when, 190, 120, a * 0.35, 0.002, 0.07);
+  noise(ac, dest, when, 'lowpass', 420, 180, 0.7, a * 0.6, 0.002, 0.045);
 }
 
 /** 把一次探查的全部事件排上时间线 */

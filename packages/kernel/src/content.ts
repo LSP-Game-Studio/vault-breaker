@@ -78,7 +78,7 @@ export const ACT = {
   /** 夜活 / 黑箱被堵住时的打点费 */
   bail: [0, 450, 1400],
   /** 夜活 / 黑箱的门道费（进场先付） */
-  entry: [0, [150, 320], [500, 900]] as const,
+  entry: [0, [400, 800], [900, 1600]] as const,
   /** 死栓卡死后热切割的钱 */
   torch: [120, 360, 900],
 } as const;
@@ -141,7 +141,7 @@ export const TUNE = {
   auctionProbes: 4,
   /** 对手估价的对数标准差、出到估价的几成、上头的概率和倍数 */
   rivalSigma: 0.7,
-  rivalCap: [0.6, 0.98] as const,
+  rivalCap: [0.45, 0.9] as const,
   rivalHot: 0.2,
   rivalHotMult: 1.4,
   // —— 账 ——

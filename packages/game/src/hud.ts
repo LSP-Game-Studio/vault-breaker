@@ -358,7 +358,7 @@ function actionBar(h: HudHost, job: Job): UiNode {
   }
   return col({ key: 'bar', layout: { inset: { left: 330, right: 360, bottom: 18 }, align: 'center', gap: 8 } }, [
     ...(coach !== '' ? [box({ id: 'coach', layout: { padding: [6, 14], maxWidth: 860 }, look: { fill: [0, 0, 0, 0.6], radius: 8 } }, [T(coach, 13.5, C.ink, 400, { align: 'center' })])] : []),
-    row({ layout: { gap: 8, align: 'end', justify: 'center' } }, kids),
+    row({ layout: { gap: 8, align: 'end', justify: 'center', padding: [8, 10] }, look: { fill: [0.02, 0.016, 0.012, 0.62], radius: 12 } }, kids),
   ]);
 }
 

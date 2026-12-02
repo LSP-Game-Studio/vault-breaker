@@ -75,6 +75,8 @@ interface Flyer {
   endScale: number;
   die: boolean;
   spin: number;
+  /** 是桌上的战利品（被破门时要收走） */
+  table?: boolean;
 }
 
 function ease(t: number): number {
@@ -183,7 +185,7 @@ export class BenchScene {
     mk('amber', { roughness: 0.1, specular: 0.35, envScale: 1.8, emissive: [0.05, 0.02, 0.06] });
     mk('matte', { roughness: 0.9, specular: 0.02 });
     mk('black', { roughness: 1, specular: 0, baseColor: [0, 0, 0, 1], unlit: true });
-    mk('glow', { unlit: true, baseColor: [1, 0.86, 0.6, 1], emissive: [2.2, 1.7, 1.0] });
+    mk('glow', { unlit: true, baseColor: [1, 0.84, 0.56, 1], emissive: [2.2, 1.7, 1.0] });
     mk('strip', { baseColor: [0, 0, 0, 1], roughness: 1, specular: 0, emissive: [0.6, 0.45, 0.25] });
     mk('lit', { unlit: true, baseColor: [0.4, 1, 0.55, 1], emissive: [0.6, 2.2, 0.9] });
     mk('wireR', { unlit: true, baseColor: [1, 0.25, 0.2, 1], emissive: [0.6, 0.05, 0.03] });
@@ -260,9 +262,10 @@ export class BenchScene {
     const shade = lathe([[0.13, 0], [0.125, 0.008], [0.05, 0.09], [0.035, 0.11]], 20, { col: [0.012, 0.07, 0.045], smooth: true, capTop: true });
     shade.rotX(-0.25).rotZ(0.55).translate(-0.4, 0.6, -0.42);
     r.addStatic(this.mesh('lampShade', shade, 'shade'), { castShadow: false });
-    const bulb = blob({ size: [0.03, 0.03, 0.03], subdiv: 2, noise: 0, smooth: true, col: [1, 1, 1] });
-    bulb.translate(-0.42, 0.633, -0.43);
-    r.addStatic(this.mesh('bulb', bulb, 'glow'), { castShadow: false });
+    // 罩子里面是亮的：同一个形状小一圈、面朝里
+    const inner = lathe([[0.124, 0.002], [0.119, 0.01], [0.047, 0.088], [0.032, 0.106]], 20, { col: [1, 1, 1], smooth: true, capTop: true });
+    inner.flip().rotX(-0.25).rotZ(0.55).translate(-0.4, 0.6, -0.42);
+    r.addStatic(this.mesh('lampInner', inner, 'glow'), { castShadow: false });
     // 地、后墙、门
     const floor = box([14, 0.1, 10], { col: [0.02, 0.018, 0.016] });
     floor.translate(0, FLOOR_Y - 0.05, -1);
@@ -521,8 +524,8 @@ export class BenchScene {
           this.wires.push(this.child(this.mesh(`wire${i}`, wg, mat), trs(ident(), (i - 1) * 0.11, y, 0.03), { shadow: false }));
         });
       } else if (job.phase === 'trap' && job.trap?.kind === 'mercury') {
-        const tube = box([0.36, 0.028, 0.04], { col: [0.75, 0.85, 0.9], base: true, bevel: 0.008 });
-        this.trapParts.push(this.child(this.mesh('tube', tube, 'glass'), trs(ident(), 0, y, 0)));
+        const tube = box([0.36, 0.022, 0.044], { col: [0.05, 0.065, 0.075], base: true, bevel: 0.008 });
+        this.trapParts.push(this.child(this.mesh('tube', tube, 'shade'), trs(ident(), 0, y, 0)));
         const zone = new Geo();
         for (const sx of [-1, 1]) zone.add(box([0.006, 0.04, 0.05], { col: [1, 1, 1], base: true }).translate(sx * 0.3 * 0.17, 0, 0));
         this.trapParts.push(this.child(this.mesh('zone', zone, 'lit'), trs(ident(), 0, y, 0), { shadow: false }));
@@ -566,7 +569,7 @@ export class BenchScene {
     const col = index % 4;
     const row = Math.floor(index / 4) % 5;
     const to: Vec3 = [TABLE_X + col * 0.095 - 0.01, 0.016 + Math.floor(index / 20) * 0.03, -0.19 + row * 0.095];
-    this.flyers.push({ inst, from, to, t: 0, dur: 0.36, arc: 0.26, rot: ((it.id * 53) % 9) * 0.2, rz: 0, scale, endScale: scale * 0.82, die: false, spin: 0 });
+    this.flyers.push({ inst, from, to, t: 0, dur: 0.36, arc: 0.26, rot: ((it.id * 53) % 9) * 0.2, rz: 0, scale, endScale: scale * 0.82, die: false, spin: 0, table: true });
     this.tableInst.push(inst);
   }
 
@@ -574,7 +577,7 @@ export class BenchScene {
   clearTable(): void {
     for (const t of this.tableInst) t.remove();
     this.tableInst.length = 0;
-    for (let i = this.flyers.length - 1; i >= 0; i--) if (!this.flyers[i]!.die) this.flyers.splice(i, 1);
+    for (let i = this.flyers.length - 1; i >= 0; i--) if (this.flyers[i]!.table === true) this.flyers.splice(i, 1);
   }
 
   /** 一次探查：箱子照着做动作，里面每撞一下就抖一下 */
@@ -609,8 +612,8 @@ export class BenchScene {
       const perRow = 4;
       const layer = Math.floor(i / (perRow * 2));
       const k = i % (perRow * 2);
-      const inst = this.r.addStatic(this.meshes.bar!, { castShadow: true, tint: [1, 0.82, 0.32] });
-      trs(this.tmp, -1.2 + (k % perRow) * 0.14 + (layer % 2) * 0.03, layer * 0.037, -0.52 + Math.floor(k / perRow) * 0.075, layer % 2 === 0 ? 0 : 0.06);
+      const inst = this.r.addStatic(this.meshes.bar!, { castShadow: true, tint: [0.95, 0.72, 0.26] });
+      trs(this.tmp, 1.02 + (k % perRow) * 0.14 + (layer % 2) * 0.03, layer * 0.037, -0.6 + Math.floor(k / perRow) * 0.075, layer % 2 === 0 ? 0 : 0.06);
       inst.setMatrix(this.tmp);
       this.bars.push(inst);
     }

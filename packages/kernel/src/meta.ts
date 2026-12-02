@@ -3,7 +3,7 @@
 // 暗墙是"带出即上墙"：稀世货和私藏自动登记成一件藏品，同时照样卖钱——不用在"留着看"和"换钱"之间纠结。
 import { ACT, RENT_EVERY, TUNE, UPGRADES, upgradeDef } from './content';
 import type { JobKind, Mat, UpgradeId } from './content';
-import { generateBox, itemById } from './box';
+import { fullValue, generateBox, itemById } from './box';
 import type { Box, BoxSpec } from './box';
 import { createAuction } from './auction';
 import type { Auction } from './auction';
@@ -301,8 +301,18 @@ export function settle(m: Meta, offer: Offer, job: Job | null, paid = 0): Settle
     if (job.door === null && job.stats.tripped > 0) susp += 5 * frontCut;
     m.stats.cracked += job.stats.cracked;
     m.stats.blasts += job.stats.blasts;
+    // 复盘：没开的那几层里到底还有什么（读箱读得准不准，这里对答案）
+    const unopened = job.box.layers.filter((l) => !l.opened);
+    if (outcome !== 'busted') {
+      if (unopened.length === 0) lines.push({ label: '复盘：这只箱子已经见底了，下面没有东西', amount: 0, tone: 'note' });
+      else {
+        const v = unopened.reduce((s, l) => s + l.items.reduce((a, it) => a + it.value, 0), 0);
+        lines.push({ label: v > 0 ? `复盘：下面还有 ${unopened.length} 层没开，里面的东西值 ${Math.round(v)} 块` : `复盘：下面还有 ${unopened.length} 层，是空的诱饵格`, amount: 0, tone: 'note' });
+      }
+    }
   } else {
     lines.push({ label: '这箱没拍下来', amount: 0, tone: 'note' });
+    lines.push({ label: `事后听说：那只箱子里一共值 ${Math.round(fullValue(boxOf(offer)))} 块`, amount: 0, tone: 'note' });
   }
 
   // 入账
