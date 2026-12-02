@@ -19,3 +19,6 @@ apps/web/qa/out/
 
 # Python 的字节码缓存
 __pycache__/
+
+# Firebase CLI 的本地缓存
+.firebase/

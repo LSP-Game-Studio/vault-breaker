@@ -490,7 +490,7 @@ export function buildHud(h: HudHost): UiNode {
   const kids: UiNode[] = [];
   if (h.screen === 'board') kids.push(...board(h));
   else if (h.job !== null) kids.push(...bench(h, h.job));
-  if (h.toast !== null) kids.push(col({ key: 'toast', layout: { inset: { left: 330, right: 360, top: h.auction !== null && h.auction.result === null ? 262 : 196 }, align: 'center' } }, [box({ id: 'toast', layout: { padding: [8, 18] }, look: { fill: [0, 0, 0, 0.72], radius: 10, border: { width: 1.5, color: h.toast.color } }, transition: { opacity: 0.15 } }, [T(h.toast.text, 16, h.toast.color, 700, { align: 'center' })])]));
+  if (h.toast !== null) kids.push(col({ key: 'toast', layout: { inset: { left: 330, right: 360, top: h.screen === 'board' ? 410 : h.auction !== null && h.auction.result === null ? 262 : 196 }, align: 'center' } }, [box({ id: 'toast', layout: { padding: [8, 18] }, look: { fill: [0, 0, 0, 0.72], radius: 10, border: { width: 1.5, color: h.toast.color } }, transition: { opacity: 0.15 } }, [T(h.toast.text, 16, h.toast.color, 700, { align: 'center' })])]));
   if (h.screen === 'settle' && h.settlement !== null) kids.push(settlePanel(h, h.settlement));
   if (h.modal === 'shop') kids.push(shopPanel(h));
   else if (h.modal === 'wall') kids.push(wallPanel(h));

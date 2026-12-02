@@ -17,7 +17,8 @@
     "qa:audio": "node apps/web/qa/audio.mjs",
     "qa:samples": "node apps/web/qa/samples.mjs",
     "qa:save": "node apps/web/qa/save.mjs",
-    "assets:audio": "node tools/assets/make-audio.mjs"
+    "assets:audio": "node tools/assets/make-audio.mjs",
+    "deploy:web": "pnpm check && pnpm build && pnpm dlx firebase-tools@15 deploy --only hosting --non-interactive"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
