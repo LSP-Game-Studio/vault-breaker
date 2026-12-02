@@ -1,0 +1,116 @@
+// 灯下黑箱的游戏入口（index.html）。一张画布，界面全部由显卡画。
+// 启动：WebGPU 在不在 → 渲染器 → @vault/game 的 Game（接单板 → 一单活 → 结算 → 接单板……）→ 前几帧画完 → window.__ready。
+// 起不来（没有 WebGPU、渲染器报错）时显示 index.html 里那一页 DOM——这是唯一允许的 DOM 回退。
+// 存档：localStorage（只存局外）；读不了就放在内存里。声音：WebAudio 现合成，第一次按下之后才出声（?mute=1 静音）；
+// assets/audio/ 下有生成的音效时垫在合成的上面（没有也照常跑）。
+// 地址参数和调试接口见 packages/game/src/game.ts 开头；调试：window.__game、window.__audio（声音验收用）。
+import { Renderer, WebGpuUnavailableError, createGpuContext } from '@dream/engine';
+import { Game, NullSound, SynthSound, memoryKv, renderTraceFeatures } from '@vault/game';
+import type { GameApi, KeyValue, SampleManifest } from '@vault/game';
+import { MATS, SHELL, createRng, generateBox, probe } from '@vault/kernel';
+import type { Mat, ProbeAction, Shell } from '@vault/kernel';
+
+declare global {
+  interface Window {
+    __ready?: boolean;
+    __error?: string;
+    __game?: GameApi;
+    __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; mats: readonly Mat[] };
+  }
+}
+
+function fail(title: string, text: string, detail = ''): void {
+  const box = document.getElementById('fallback')!;
+  document.getElementById('fallback-title')!.textContent = title;
+  document.getElementById('fallback-text')!.textContent = text;
+  document.getElementById('fallback-detail')!.textContent = detail;
+  box.classList.add('on');
+  (document.getElementById('view') as HTMLCanvasElement).style.display = 'none';
+  window.__error = `${title}：${text}${detail ? `\n${detail}` : ''}`;
+}
+
+/** localStorage；用不了（隐私模式、被禁）就放在内存里 */
+function browserKv(): KeyValue {
+  try {
+    const k = '__vault_probe';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  } catch {
+    return memoryKv();
+  }
+}
+
+/** 生成的音效（assets/audio/manifest.json + 文件）：目录还没有时两张表都是空的，照旧现合成 */
+function useGeneratedAudio(sound: SynthSound): void {
+  const manifests = import.meta.glob<SampleManifest>('../../../assets/audio/manifest.json', { eager: true, import: 'default' });
+  const files = import.meta.glob<string>('../../../assets/audio/**/*.{ogg,mp3,wav,flac}', { eager: true, query: '?url', import: 'default' });
+  const manifest = Object.values(manifests)[0];
+  if (manifest === undefined) return;
+  sound.useSamples(manifest, (file) => files[`../../../assets/audio/${file}`] ?? null);
+}
+
+/**
+ * 声音验收用：造一只只装一种材质的箱子（重量、松紧、件数随机），做一次探查，把游戏真正会放的那段声音离线渲染出来，返回特征。
+ */
+function audioProbe(): NonNullable<Window['__audio']> {
+  return {
+    mats: MATS,
+    render: async (mat, action, shell, seed) => {
+      const r = createRng(seed);
+      const box = generateBox(r, { kind: 'auction', act: 2, layers: 1 });
+      box.shell = shell;
+      for (const it of box.layers[0]!.items) {
+        const d = { coin: [0.3, 1.2, 3, 5], cash: [0.1, 0.5, 1, 2], glass: [0.15, 0.7, 1, 2], bullion: [1, 6, 1, 1], liquid: [0.3, 1, 1, 1] }[mat] as [number, number, number, number];
+        const u = (): number => (r.s = (r.s * 1664525 + 1013904223) >>> 0) / 4294967296;
+        it.mat = mat;
+        it.mass = d[0] + (d[1] - d[0]) * u();
+        it.pieces = d[2] + Math.floor(u() * (d[3] - d[2] + 1));
+        it.loose = 0.35 + 0.65 * u();
+        it.fragile = false;
+      }
+      box.layers[0]!.padding = 0;
+      const trace = probe(box, action, { scope: false, openLayer: -1 }, r);
+      const f = await renderTraceFeatures(trace, shell);
+      return { ...f, events: trace.events.length, pass: SHELL[shell].pass };
+    },
+  };
+}
+
+async function boot(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const canvas = document.getElementById('view') as HTMLCanvasElement;
+  window.__audio = audioProbe();
+  let renderer: Renderer;
+  try {
+    const gpu = await createGpuContext(canvas);
+    renderer = await Renderer.create(gpu, {
+      autoResize: true,
+      onError: (m) => {
+        console.error(m);
+        if (window.__ready !== true) fail('画面起不来', '渲染器报错了。', m);
+      },
+    });
+  } catch (e) {
+    if (e instanceof WebGpuUnavailableError) fail('这个浏览器不支持 WebGPU', '请用新版的 Chrome / Edge（桌面版 113 以上）打开。', e.message);
+    else fail('画面起不来', '渲染器没能启动。', String((e as Error)?.stack ?? e));
+    return;
+  }
+  let sound: SynthSound | NullSound;
+  if (params.get('mute') === '1') sound = new NullSound();
+  else {
+    sound = new SynthSound();
+    useGeneratedAudio(sound);
+  }
+  const game = await Game.create({ renderer, canvas, kv: params.get('fresh') === '1' ? memoryKv() : browserKv(), sound, params });
+  window.__game = game.api();
+  const loop = (now: number): void => {
+    game.frame(now);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  await game.ready;
+  window.__ready = true;
+}
+
+boot().catch((e) => fail('启动失败', '出了点意外。', String((e as Error)?.stack ?? e)));

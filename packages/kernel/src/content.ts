@@ -107,8 +107,8 @@ export const TUNE = {
   drillVibe: 0.2,
   drillVibeCarbon: 0.09,
   // —— 底板 ——
-  unscrewSeconds: 28,
-  unscrewSecondsLube: 21,
+  unscrewSeconds: 22,
+  unscrewSecondsLube: 16,
   prySeconds: 3.5,
   pryVibe: 0.45,
   torchSeconds: 6,
@@ -136,7 +136,7 @@ export const TUNE = {
   /** 吵得越久巡逻来得越勤：每多少秒的噪音让间隔缩短一半 */
   heatSeconds: 14,
   /** 现场能待多久（秒）：到点换班，带着桌上的东西走人 */
-  siteClock: [[72, 92], [78, 98]] as const,
+  siteClock: [[64, 82], [68, 86]] as const,
   // —— 盲拍 ——
   auctionProbes: 4,
   /** 对手估价的对数标准差、出到估价的几成、上头的概率和倍数 */
