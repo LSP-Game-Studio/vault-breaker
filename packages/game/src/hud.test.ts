@@ -132,7 +132,7 @@ describe('界面树', () => {
         beginPlate(j);
         snap();
         setHold(j, 'unscrew');
-        for (let g = 0; g < 2000 && j.phase === 'plate'; g++) tick(j, 1 / 30);
+        for (let g = 0; g < 2000 && (j.phase as string) === 'plate'; g++) tick(j, 1 / 30);
         snap();
         if ((j.phase as string) === 'jam') {
           setHold(j, 'torch');
