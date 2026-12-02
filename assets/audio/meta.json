@@ -1,0 +1,869 @@
+{
+  "doc": "每个名字：提示词、试过的种子和读数、挑了哪个、为什么。没有人听过，全凭读数。",
+  "sounds": {
+    "amb_site": {
+      "kind": "bed",
+      "prompt": "Low continuous room tone of an empty concrete basement at night, faint electrical hum and distant ventilation, very quiet and steady, constant level, no voices, no music, no sudden sounds. Length: 24 seconds",
+      "seconds": 24,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "amb_site.ogg",
+          "seed": 104,
+          "why": "包络起伏 37%（越小越平稳），最安静的一成比峰值低 11 dB",
+          "readings": {
+            "seconds": 23.963,
+            "peak": 0.02355167642235756,
+            "rmsDb": -43.13297495121108,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 14930,
+            "tailMs": 7740,
+            "floorDb": -10.931173048807572,
+            "steadiness": 0.3674016009863589,
+            "centroid": 127.2930441783056,
+            "bands": [
+              26,
+              73,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 103,
+          "score": 44.1,
+          "attackMs": 17010,
+          "steadiness": 0.44
+        },
+        {
+          "seed": 102,
+          "score": 44.8,
+          "attackMs": 2090,
+          "steadiness": 0.45
+        },
+        {
+          "seed": 101,
+          "score": 49.7,
+          "attackMs": 11200,
+          "steadiness": 0.5
+        }
+      ]
+    },
+    "cloth": {
+      "kind": "soft",
+      "prompt": "A thick velvet cloth pulled quickly off a wooden box, one soft fabric whoosh and rustle, close microphone, dry small room, no music, no voice. Length: 1.5 seconds",
+      "seconds": 1.5,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "cloth_1.ogg",
+          "seed": 104,
+          "why": "均方根 -36.6 dB，前面空 40 毫秒，430 毫秒到峰值",
+          "readings": {
+            "seconds": 1.4860833333333334,
+            "peak": 0.38795748353004456,
+            "rmsDb": -36.5937165972819,
+            "clip": 0,
+            "leadMs": 40,
+            "attackMs": 430,
+            "tailMs": 130,
+            "floorDb": -80.1591927661064,
+            "steadiness": 3.995440426823419,
+            "centroid": 443.06275285981224,
+            "bands": [
+              20,
+              62,
+              16,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "file": "cloth_2.ogg",
+          "seed": 101,
+          "why": "均方根 -37.2 dB，前面空 90 毫秒，190 毫秒到峰值",
+          "readings": {
+            "seconds": 1.4860833333333334,
+            "peak": 0.22236937284469604,
+            "rmsDb": -37.156173114543016,
+            "clip": 0,
+            "leadMs": 90,
+            "attackMs": 190,
+            "tailMs": 110,
+            "floorDb": -74.68112357440921,
+            "steadiness": 2.8635243092626297,
+            "centroid": 955.3069405264307,
+            "bands": [
+              3,
+              61,
+              24,
+              8,
+              3
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 102,
+          "score": 4.5,
+          "attackMs": 200,
+          "steadiness": 2.67
+        },
+        {
+          "seed": 105,
+          "score": 7.9,
+          "attackMs": 570,
+          "steadiness": 2.5
+        },
+        {
+          "seed": 103,
+          "score": 106.5,
+          "attackMs": 290,
+          "steadiness": 2.03
+        }
+      ]
+    },
+    "lock_open": {
+      "kind": "hit",
+      "prompt": "A heavy brass safe lock bolt sliding open with one solid mechanical clunk and a short metallic ring, close microphone, dry small room, no music, no voice. Length: 1.5 seconds",
+      "seconds": 1.5,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "lock_open.ogg",
+          "seed": 104,
+          "why": "起音 410 毫秒（从出声到峰值），峰值后 130 毫秒掉到 −40 dB；前面空 60 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.4860833333333334,
+            "peak": 0.7398725152015686,
+            "rmsDb": -34.59272066616907,
+            "clip": 0,
+            "leadMs": 60,
+            "attackMs": 410,
+            "tailMs": 130,
+            "floorDb": -75.23132845877964,
+            "steadiness": 3.128852762889139,
+            "centroid": 2072.244610407829,
+            "bands": [
+              1,
+              26,
+              39,
+              25,
+              9
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 102,
+          "score": 474.5,
+          "attackMs": 470,
+          "steadiness": 3.14
+        },
+        {
+          "seed": 103,
+          "score": 493,
+          "attackMs": 490,
+          "steadiness": 3.17
+        },
+        {
+          "seed": 101,
+          "score": 494.5,
+          "attackMs": 490,
+          "steadiness": 3.15
+        },
+        {
+          "seed": 105,
+          "score": 583.5,
+          "attackMs": 580,
+          "steadiness": 3.35
+        }
+      ]
+    },
+    "step": {
+      "kind": "hit",
+      "prompt": "One single slow footstep of a leather boot on a concrete floor heard through a closed wooden door, muffled, dull, low, single step only, no reverb, no music, no voice. Length: 1 second",
+      "seconds": 1.2,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "step_1.ogg",
+          "seed": 101,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 210 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.22429710626602173,
+            "rmsDb": -41.48488274916633,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 0,
+            "tailMs": 210,
+            "floorDb": -73.1579558614389,
+            "steadiness": 4.656348152353326,
+            "centroid": 375.17329034547623,
+            "bands": [
+              8,
+              68,
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "file": "step_2.ogg",
+          "seed": 102,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 170 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.2545008361339569,
+            "rmsDb": -40.18605024754348,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 0,
+            "tailMs": 170,
+            "floorDb": -74.69387739621712,
+            "steadiness": 4.9152681058287735,
+            "centroid": 258.32236915188037,
+            "bands": [
+              39,
+              43,
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "file": "step_3.ogg",
+          "seed": 103,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 170 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.22450047731399536,
+            "rmsDb": -40.278173530595964,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 0,
+            "tailMs": 170,
+            "floorDb": -74.11800039673943,
+            "steadiness": 5.108050548842917,
+            "centroid": 361.08061973657436,
+            "bands": [
+              3,
+              77,
+              20,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 104,
+          "score": 0,
+          "attackMs": 0,
+          "steadiness": 4.57
+        },
+        {
+          "seed": 105,
+          "score": 0,
+          "attackMs": 0,
+          "steadiness": 4.13
+        },
+        {
+          "seed": 106,
+          "score": 0,
+          "attackMs": 0,
+          "steadiness": 5.05
+        },
+        {
+          "seed": 107,
+          "score": 0,
+          "attackMs": 0,
+          "steadiness": 4.41
+        }
+      ]
+    },
+    "pick_coin": {
+      "kind": "hit",
+      "prompt": "A few gold coins dropped onto a velvet lined tray, bright metallic clinking, short, close microphone, dry small room, no music, no voice. Length: 1 second",
+      "seconds": 1.2,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "pick_coin_1.ogg",
+          "seed": 101,
+          "why": "起音 150 毫秒（从出声到峰值），峰值后 340 毫秒掉到 −40 dB；前面空 30 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.3910363018512726,
+            "rmsDb": -37.02215848091207,
+            "clip": 0,
+            "leadMs": 30,
+            "attackMs": 150,
+            "tailMs": 340,
+            "floorDb": -70.89934342937016,
+            "steadiness": 1.9034005560198515,
+            "centroid": 10883.2341416091,
+            "bands": [
+              0,
+              0,
+              2,
+              14,
+              85
+            ]
+          }
+        },
+        {
+          "file": "pick_coin_2.ogg",
+          "seed": 105,
+          "why": "起音 150 毫秒（从出声到峰值），峰值后 340 毫秒掉到 −40 dB；前面空 30 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.2801184058189392,
+            "rmsDb": -37.844189750123405,
+            "clip": 0,
+            "leadMs": 30,
+            "attackMs": 150,
+            "tailMs": 340,
+            "floorDb": -71.85197120520047,
+            "steadiness": 1.9271502719608269,
+            "centroid": 8985.543592967188,
+            "bands": [
+              0,
+              1,
+              9,
+              20,
+              71
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 102,
+          "score": 161,
+          "attackMs": 160,
+          "steadiness": 1.83
+        },
+        {
+          "seed": 104,
+          "score": 166.5,
+          "attackMs": 160,
+          "steadiness": 2.32
+        },
+        {
+          "seed": 103,
+          "score": 331.5,
+          "attackMs": 330,
+          "steadiness": 1.79
+        }
+      ]
+    },
+    "pick_cash": {
+      "kind": "hit",
+      "prompt": "A thick bundle of paper banknotes placed down on a felt table, soft papery thud with a slight rustle, short, close microphone, dry small room, no music, no voice. Length: 1 second",
+      "seconds": 1,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "pick_cash_1.ogg",
+          "seed": 103,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 310 毫秒掉到 −40 dB；前面空 190 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.0216875,
+            "peak": 0.21896830201148987,
+            "rmsDb": -38.023992410357515,
+            "clip": 0,
+            "leadMs": 190,
+            "attackMs": 0,
+            "tailMs": 310,
+            "floorDb": -72.46288023633896,
+            "steadiness": 2.811382537429396,
+            "centroid": 608.8704560471514,
+            "bands": [
+              12,
+              64,
+              19,
+              3,
+              2
+            ]
+          }
+        },
+        {
+          "file": "pick_cash_2.ogg",
+          "seed": 102,
+          "why": "起音 70 毫秒（从出声到峰值），峰值后 130 毫秒掉到 −40 dB；前面空 10 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.0216875,
+            "peak": 0.3164225220680237,
+            "rmsDb": -37.414768542323465,
+            "clip": 0,
+            "leadMs": 10,
+            "attackMs": 70,
+            "tailMs": 130,
+            "floorDb": -73.85045580311336,
+            "steadiness": 2.9660620536649036,
+            "centroid": 565.4520541709485,
+            "bands": [
+              19,
+              47,
+              31,
+              3,
+              1
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 104,
+          "score": 90,
+          "attackMs": 90,
+          "steadiness": 2.82
+        },
+        {
+          "seed": 105,
+          "score": 140.5,
+          "attackMs": 140,
+          "steadiness": 3.92
+        },
+        {
+          "seed": 101,
+          "score": 260,
+          "attackMs": 260,
+          "steadiness": 3.29
+        }
+      ]
+    },
+    "pick_glass": {
+      "kind": "hit",
+      "prompt": "A small crystal glass object gently set down on a wooden tray, one delicate bright glass ting with a short shimmer, close microphone, dry small room, no music, no voice. Length: 1 second",
+      "seconds": 1.2,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "pick_glass_1.ogg",
+          "seed": 102,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 110 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.16208156943321228,
+            "rmsDb": -44.91465921036938,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 0,
+            "tailMs": 110,
+            "floorDb": -68.91161821708583,
+            "steadiness": 3.868034244299358,
+            "centroid": 3654.0696672848735,
+            "bands": [
+              0,
+              0,
+              25,
+              65,
+              9
+            ]
+          }
+        },
+        {
+          "file": "pick_glass_2.ogg",
+          "seed": 101,
+          "why": "起音 10 毫秒（从出声到峰值），峰值后 100 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.18365341424942017,
+            "rmsDb": -45.09799121705804,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 10,
+            "tailMs": 100,
+            "floorDb": -69.66213409863124,
+            "steadiness": 3.7040991980302946,
+            "centroid": 2370.8717229050385,
+            "bands": [
+              1,
+              1,
+              36,
+              62,
+              0
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 103,
+          "score": 10,
+          "attackMs": 10,
+          "steadiness": 4.28
+        },
+        {
+          "seed": 104,
+          "score": 10,
+          "attackMs": 10,
+          "steadiness": 4.19
+        },
+        {
+          "seed": 105,
+          "score": 80,
+          "attackMs": 80,
+          "steadiness": 4.55
+        }
+      ]
+    },
+    "pick_bullion": {
+      "kind": "hit",
+      "prompt": "A heavy solid metal bar set down on a felt covered table, one deep dense thud, short, close microphone, dry small room, no music, no voice. Length: 1 second",
+      "seconds": 1,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "pick_bullion_1.ogg",
+          "seed": 102,
+          "why": "起音 10 毫秒（从出声到峰值），峰值后 380 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.0216875,
+            "peak": 0.4179115891456604,
+            "rmsDb": -32.761252010138776,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 10,
+            "tailMs": 380,
+            "floorDb": -78.02312896751323,
+            "steadiness": 2.527235089450056,
+            "centroid": 419.971310100364,
+            "bands": [
+              23,
+              50,
+              24,
+              2,
+              0
+            ]
+          }
+        },
+        {
+          "file": "pick_bullion_2.ogg",
+          "seed": 105,
+          "why": "起音 10 毫秒（从出声到峰值），峰值后 250 毫秒掉到 −40 dB；前面空 0 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.0216875,
+            "peak": 0.43083763122558594,
+            "rmsDb": -31.590330332396203,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 10,
+            "tailMs": 250,
+            "floorDb": -71.14485397577856,
+            "steadiness": 2.5881561935763573,
+            "centroid": 384.96971553220703,
+            "bands": [
+              22,
+              58,
+              17,
+              3,
+              0
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 104,
+          "score": 20,
+          "attackMs": 20,
+          "steadiness": 3.01
+        },
+        {
+          "seed": 103,
+          "score": 23.5,
+          "attackMs": 20,
+          "steadiness": 2.54
+        },
+        {
+          "seed": 101,
+          "score": 90,
+          "attackMs": 90,
+          "steadiness": 2.89
+        }
+      ]
+    },
+    "pick_liquid": {
+      "kind": "hit",
+      "prompt": "A small glass bottle half full of liquid set down on felt, soft glass clink and a little liquid slosh, short, close microphone, dry small room, no music, no voice. Length: 1 second",
+      "seconds": 1.2,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "pick_liquid_1.ogg",
+          "seed": 101,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 90 毫秒掉到 −40 dB；前面空 10 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.13159793615341187,
+            "rmsDb": -47.03797329255835,
+            "clip": 0,
+            "leadMs": 10,
+            "attackMs": 0,
+            "tailMs": 90,
+            "floorDb": -68.69293533842925,
+            "steadiness": 5.163183985746847,
+            "centroid": 1199.328187636067,
+            "bands": [
+              0,
+              12,
+              80,
+              8,
+              0
+            ]
+          }
+        },
+        {
+          "file": "pick_liquid_2.ogg",
+          "seed": 103,
+          "why": "起音 0 毫秒（从出声到峰值），峰值后 110 毫秒掉到 −40 dB；前面空 10 毫秒（游戏里跳过）",
+          "readings": {
+            "seconds": 1.2074583333333333,
+            "peak": 0.10463234782218933,
+            "rmsDb": -49.238187084577596,
+            "clip": 0,
+            "leadMs": 10,
+            "attackMs": 0,
+            "tailMs": 110,
+            "floorDb": -65.61023827024712,
+            "steadiness": 4.443803041223375,
+            "centroid": 1340.3582095762158,
+            "bands": [
+              3,
+              5,
+              82,
+              7,
+              2
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 104,
+          "score": 0.5,
+          "attackMs": 0,
+          "steadiness": 5.24
+        },
+        {
+          "seed": 105,
+          "score": 0.5,
+          "attackMs": 0,
+          "steadiness": 4.09
+        },
+        {
+          "seed": 102,
+          "score": 10,
+          "attackMs": 10,
+          "steadiness": 5.31
+        }
+      ]
+    },
+    "big_find": {
+      "kind": "soft",
+      "prompt": "A shimmering sparkle chime swell, glittering small bells rising, warm and rewarding, short, no melody, no voice, no drums. Length: 2.5 seconds",
+      "seconds": 2.5,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "big_find.ogg",
+          "seed": 103,
+          "why": "均方根 -29.0 dB，前面空 10 毫秒，350 毫秒到峰值",
+          "readings": {
+            "seconds": 2.5077708333333333,
+            "peak": 0.3544575870037079,
+            "rmsDb": -28.96295839806768,
+            "clip": 0,
+            "leadMs": 10,
+            "attackMs": 350,
+            "tailMs": 1090,
+            "floorDb": -74.6153139547346,
+            "steadiness": 1.4050854477137458,
+            "centroid": 3935.781089293912,
+            "bands": [
+              0,
+              0,
+              14,
+              68,
+              18
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 104,
+          "score": 0.5,
+          "attackMs": 310,
+          "steadiness": 1.5
+        },
+        {
+          "seed": 101,
+          "score": 1,
+          "attackMs": 310,
+          "steadiness": 1.31
+        },
+        {
+          "seed": 105,
+          "score": 2.3,
+          "attackMs": 490,
+          "steadiness": 1.45
+        },
+        {
+          "seed": 102,
+          "score": 4,
+          "attackMs": 450,
+          "steadiness": 1.46
+        }
+      ]
+    },
+    "cash": {
+      "kind": "soft",
+      "prompt": "Many coins and banknotes swept into a wooden cash drawer, cascading coin clinks, close microphone, dry small room, no music, no voice. Length: 2 seconds",
+      "seconds": 2,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "cash.ogg",
+          "seed": 105,
+          "why": "均方根 -39.0 dB，前面空 190 毫秒，510 毫秒到峰值",
+          "readings": {
+            "seconds": 2.043375,
+            "peak": 0.2612729072570801,
+            "rmsDb": -38.99436599223199,
+            "clip": 0,
+            "leadMs": 190,
+            "attackMs": 510,
+            "tailMs": 170,
+            "floorDb": -71.68688571058223,
+            "steadiness": 1.9543681040869483,
+            "centroid": 6625.1680342286445,
+            "bands": [
+              0,
+              1,
+              14,
+              40,
+              45
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 102,
+          "score": 102,
+          "attackMs": 240,
+          "steadiness": 1.56
+        },
+        {
+          "seed": 101,
+          "score": 103,
+          "attackMs": 350,
+          "steadiness": 1.92
+        },
+        {
+          "seed": 104,
+          "score": 109.3,
+          "attackMs": 540,
+          "steadiness": 2.27
+        },
+        {
+          "seed": 103,
+          "score": 109.4,
+          "attackMs": 770,
+          "steadiness": 2.14
+        }
+      ]
+    },
+    "amb_rain": {
+      "kind": "bed",
+      "prompt": "Constant steady light rain, even continuous rain noise with no changes, heard from indoors, soft and smooth, no thunder, no drips, no voices, no music, no sudden sounds. Length: 24 seconds",
+      "seconds": 24,
+      "model": "stable_audio_3_medium（8 步 lcm，cfg 1），存成 Opus 128k",
+      "picked": [
+        {
+          "file": "amb_rain.ogg",
+          "seed": 108,
+          "why": "包络起伏 47%（越小越平稳），最安静的一成比峰值低 18 dB",
+          "readings": {
+            "seconds": 23.963,
+            "peak": 0.18154257535934448,
+            "rmsDb": -34.27707905034656,
+            "clip": 0,
+            "leadMs": 0,
+            "attackMs": 4980,
+            "tailMs": 17460,
+            "floorDb": -18.280916812970506,
+            "steadiness": 0.4740952761740566,
+            "centroid": 956.9022739450613,
+            "bands": [
+              18,
+              37,
+              34,
+              9,
+              2
+            ]
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "seed": 102,
+          "score": 48.5,
+          "attackMs": 16630,
+          "steadiness": 0.48
+        },
+        {
+          "seed": 107,
+          "score": 50.7,
+          "attackMs": 16340,
+          "steadiness": 0.51
+        },
+        {
+          "seed": 105,
+          "score": 53.7,
+          "attackMs": 11560,
+          "steadiness": 0.54
+        },
+        {
+          "seed": 101,
+          "score": "不能用（没声音或削波）",
+          "attackMs": 6960,
+          "steadiness": 0.71
+        },
+        {
+          "seed": 103,
+          "score": "不能用（没声音或削波）",
+          "attackMs": 5000,
+          "steadiness": 0.72
+        },
+        {
+          "seed": 104,
+          "score": "不能用（没声音或削波）",
+          "attackMs": 17340,
+          "steadiness": 0.5
+        },
+        {
+          "seed": 106,
+          "score": "不能用（没声音或削波）",
+          "attackMs": 180,
+          "steadiness": 0.43
+        }
+      ]
+    }
+  }
+}

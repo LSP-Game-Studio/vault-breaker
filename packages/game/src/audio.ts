@@ -222,6 +222,48 @@ export class NullSound implements Sound {
   ambience(): void {}
 }
 
+/** 一条读进来的生成音效：响度拉平到同一个峰值、跳过开头的空白 */
+interface Clip {
+  buf: AudioBuffer;
+  gain: number;
+  offset: number;
+}
+
+function peakOf(buf: AudioBuffer): number {
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]!));
+  }
+  return peak;
+}
+
+function trimmed(buf: AudioBuffer): Clip {
+  const peak = peakOf(buf);
+  const d = buf.getChannelData(0);
+  let first = 0;
+  while (first < d.length && Math.abs(d[first]!) < peak * 0.06) first++;
+  return { buf, gain: Math.min(6, 0.6 / Math.max(1e-4, peak)), offset: Math.max(0, first / buf.sampleRate - 0.005) };
+}
+
+/** 环境声做成无缝循环：把开头的两秒叠到结尾上（等功率），首尾按采样接上 */
+function seamless(ac: AC, buf: AudioBuffer): Clip {
+  const sr = buf.sampleRate;
+  const xf = Math.min(Math.floor(sr * 2), Math.floor(buf.length / 4));
+  const n = buf.length - xf;
+  const out = ac.createBuffer(buf.numberOfChannels, n, sr);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const x = buf.getChannelData(c);
+    const y = out.getChannelData(c);
+    for (let i = 0; i < n; i++) y[i] = x[i + xf]!;
+    for (let j = 0; j < xf; j++) {
+      const t = j / xf;
+      y[n - xf + j] = x[buf.length - xf + j]! * Math.cos((t * Math.PI) / 2) + x[j]! * Math.sin((t * Math.PI) / 2);
+    }
+  }
+  return { buf: out, gain: Math.min(8, 0.6 / Math.max(1e-4, peakOf(out))), offset: 0 };
+}
+
 /** 生成的音效清单：名字 → 几个可以轮着放的文件 */
 export type SampleManifest = Record<string, string[]>;
 
@@ -235,10 +277,15 @@ export class SynthSound implements Sound {
   private loop: { kind: string; stop: () => void } | null = null;
   private amb: { mood: number; stop: () => void } | null = null;
   private wantMood = -1;
-  private readonly samples = new Map<string, AudioBuffer[]>();
+  private readonly samples = new Map<string, Clip[]>();
   private pending: { manifest: SampleManifest; urlOf: (file: string) => string | null } | null = null;
   /** 调试：一共放过几次生成的音效 */
   samplesPlayed = 0;
+
+  /** 调试：读进来了哪些生成的音效 */
+  get loaded(): string[] {
+    return [...this.samples.keys()];
+  }
 
   private ctx(): AudioContext | null {
     return this.ac;
@@ -280,12 +327,13 @@ export class SynthSound implements Sound {
     if (ac === null) return;
     this.pending = null;
     for (const [name, files] of Object.entries(manifest)) {
-      const list: AudioBuffer[] = [];
+      const list: Clip[] = [];
       for (const f of files) {
         const url = urlOf(f);
         if (url === null) continue;
         try {
-          list.push(await ac.decodeAudioData(await (await fetch(url)).arrayBuffer()));
+          const buf = await ac.decodeAudioData(await (await fetch(url)).arrayBuffer());
+          list.push(name.startsWith('amb_') ? seamless(ac, buf) : trimmed(buf));
         } catch {
           // 读不了就当没有这一条：照旧现合成
         }
@@ -305,14 +353,15 @@ export class SynthSound implements Sound {
     const ac = this.ac;
     const list = this.samples.get(name);
     if (ac === null || this.master === null || list === undefined) return false;
+    const clip = list[Math.floor(Math.random() * list.length)]!;
     const src = ac.createBufferSource();
-    src.buffer = list[Math.floor(Math.random() * list.length)]!;
+    src.buffer = clip.buf;
     src.playbackRate.value = rate;
     const g = ac.createGain();
-    g.gain.value = gain;
+    g.gain.value = gain * clip.gain;
     src.connect(g);
     g.connect(this.master);
-    src.start(ac.currentTime + when);
+    src.start(ac.currentTime + when, clip.offset);
     this.samplesPlayed++;
     return true;
   }
@@ -467,7 +516,7 @@ export class SynthSound implements Sound {
     // 材质本身的一声（和箱里听到的是同一套合成）
     const e: ProbeEvent = { t: streak * 0.37, kind: mat === 'liquid' ? 'slosh' : 'impact', mat, mass: 0.3 + grade * 0.1, speed: 0.6, gain: mat === 'cash' ? 0.5 : 0.75, ring: mat === 'glass' ? 0.5 : 0.12, layer: 0, pan: 0.3 };
     playEvent(ac, this.master, e, this.t(), 'wood');
-    this.sample(`pick_${mat}`, 0.5, 0.95 + Math.random() * 0.1);
+    this.sample(`pick_${mat}`, 0.45, 0.95 + Math.random() * 0.1);
     // 往上走的一个音：连着拿越来越高
     const n = SCALE[Math.min(SCALE.length - 1, streak - 1)]!;
     const f = 523.25 * Math.pow(2, n / 12);
@@ -529,7 +578,7 @@ export class SynthSound implements Sound {
   step(pan: number, near: number): void {
     const ac = this.ac;
     if (ac === null || this.master === null) return;
-    if (this.sample('step', 0.25 + near * 0.5, 0.9 + Math.random() * 0.2)) return;
+    if (this.sample('step', 0.3 + near * 0.9, 0.9 + Math.random() * 0.2)) return;
     const p = ac.createStereoPanner();
     p.pan.value = Math.max(-1, Math.min(1, pan));
     p.connect(this.master);
@@ -598,13 +647,13 @@ export class SynthSound implements Sound {
     out.gain.linearRampToValueAtTime(1, ac.currentTime + 1.5);
     out.connect(this.master);
     const nodes: AudioScheduledSourceNode[] = [];
-    const list = this.samples.get(mood === 0 ? 'amb_shop' : 'amb_site');
+    const list = this.samples.get(mood === 0 ? 'amb_rain' : 'amb_site');
     if (list !== undefined) {
       const s = ac.createBufferSource();
-      s.buffer = list[0]!;
+      s.buffer = list[0]!.buf;
       s.loop = true;
       const g = ac.createGain();
-      g.gain.value = 0.35;
+      g.gain.value = 0.16 * list[0]!.gain;
       s.connect(g);
       g.connect(out);
       s.start();

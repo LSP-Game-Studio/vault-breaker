@@ -15,6 +15,8 @@ declare global {
     __ready?: boolean;
     __error?: string;
     __game?: GameApi;
+    /** 声音（调试：loaded 看生成的音效读进来几条，samplesPlayed 看放过几次） */
+    __sound?: SynthSound;
     __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; knock(shell: Shell, seed: number, layers: number): Promise<Record<string, number>>; mats: readonly Mat[] };
   }
 }
@@ -110,6 +112,7 @@ async function boot(): Promise<void> {
   else {
     sound = new SynthSound();
     useGeneratedAudio(sound);
+    window.__sound = sound;
   }
   const game = await Game.create({ renderer, canvas, kv: params.get('fresh') === '1' ? memoryKv() : browserKv(), sound, params });
   window.__game = game.api();

@@ -1,0 +1,8 @@
+{
+  "name": "@vault/assets-tool",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "node -e \"\"" },
+  "devDependencies": { "puppeteer-core": "^25.17.0" }
+}

@@ -1,0 +1,46 @@
+{
+  "amb_site": [
+    "amb_site.ogg"
+  ],
+  "cloth": [
+    "cloth_1.ogg",
+    "cloth_2.ogg"
+  ],
+  "lock_open": [
+    "lock_open.ogg"
+  ],
+  "step": [
+    "step_1.ogg",
+    "step_2.ogg",
+    "step_3.ogg"
+  ],
+  "pick_coin": [
+    "pick_coin_1.ogg",
+    "pick_coin_2.ogg"
+  ],
+  "pick_cash": [
+    "pick_cash_1.ogg",
+    "pick_cash_2.ogg"
+  ],
+  "pick_glass": [
+    "pick_glass_1.ogg",
+    "pick_glass_2.ogg"
+  ],
+  "pick_bullion": [
+    "pick_bullion_1.ogg",
+    "pick_bullion_2.ogg"
+  ],
+  "pick_liquid": [
+    "pick_liquid_1.ogg",
+    "pick_liquid_2.ogg"
+  ],
+  "big_find": [
+    "big_find.ogg"
+  ],
+  "cash": [
+    "cash.ogg"
+  ],
+  "amb_rain": [
+    "amb_rain.ogg"
+  ]
+}

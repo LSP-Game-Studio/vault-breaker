@@ -130,6 +130,12 @@ importers:
 
   packages/kernel: {}
 
+  tools/assets:
+    devDependencies:
+      puppeteer-core:
+        specifier: ^25.17.0
+        version: 25.19.0
+
   tools/sim:
     dependencies:
       '@vault/kernel':
