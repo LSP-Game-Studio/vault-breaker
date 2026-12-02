@@ -88,6 +88,20 @@ function audioProbe(): NonNullable<Window['__audio']> {
   };
 }
 
+/** 生成的贴图（assets/tex/*.jpg）：目录没有就是空的，场景自己画 */
+async function loadTextures(): Promise<Record<string, ImageBitmap>> {
+  const files = import.meta.glob<string>('../../../assets/tex/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' });
+  const out: Record<string, ImageBitmap> = {};
+  for (const [path, url] of Object.entries(files)) {
+    try {
+      out[path.split('/').pop()!.replace(/\.[a-z]+$/, '')] = await createImageBitmap(await (await fetch(url)).blob());
+    } catch (e) {
+      console.warn('贴图读不了：', path, e);
+    }
+  }
+  return out;
+}
+
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -114,7 +128,7 @@ async function boot(): Promise<void> {
     useGeneratedAudio(sound);
     window.__sound = sound;
   }
-  const game = await Game.create({ renderer, canvas, kv: params.get('fresh') === '1' ? memoryKv() : browserKv(), sound, params });
+  const game = await Game.create({ renderer, canvas, kv: params.get('fresh') === '1' ? memoryKv() : browserKv(), sound, params, textures: await loadTextures() });
   window.__game = game.api();
   const loop = (now: number): void => {
     game.frame(now);

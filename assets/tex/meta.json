@@ -1,0 +1,21 @@
+{
+  "doc": "每张贴图：提示词、种子、为什么挑它。模型：Qwen Image 2.1（25 步 euler），压成 JPG 86。",
+  "images": {
+    "bench": {
+      "file": "bench.jpg",
+      "prompt": "Top-down orthographic photograph of an old dark walnut workbench surface filling the whole frame, long wooden planks running left to right, worn varnish, fine scratches, a few old stains and tool marks, rich warm brown, even flat diffuse lighting with no shadows and no highlights, nothing on the table, no objects, no text, seamless texture, highly detailed",
+      "width": 1792,
+      "height": 800,
+      "seed": 201,
+      "why": "三张里木板的接缝、划痕、旧污渍最清楚，颜色是暖的深胡桃色；202 太平、203 偏红"
+    },
+    "pad": {
+      "file": "pad.jpg",
+      "prompt": "Top-down orthographic photograph of a dark green leather desk blotter pad filling the whole frame edge to edge, fine leather grain, slightly worn, a row of neat tan stitching running parallel close to all four edges, even flat diffuse lighting with no shadows, nothing on it, no objects, no text, highly detailed texture",
+      "width": 1344,
+      "height": 928,
+      "seed": 202,
+      "why": "四个角是直的、皮面铺满整张图（201 是圆角、角上露白底），一圈缝线贴着边"
+    }
+  }
+}

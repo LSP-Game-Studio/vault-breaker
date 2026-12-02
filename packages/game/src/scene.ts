@@ -60,6 +60,8 @@ interface ItemView {
   scale: number;
   hover: number;
   tintKey: string;
+  /** 什么时候冒出来（绒布掀开之后一件接一件） */
+  born: number;
 }
 
 interface Flyer {
@@ -144,7 +146,10 @@ export class BenchScene {
   private shownLayer = -2;
   private stripKey = '';
 
-  private constructor(private readonly r: Renderer) {
+  private constructor(
+    private readonly r: Renderer,
+    private readonly tex: Readonly<Record<string, ImageBitmap>>,
+  ) {
     this.materials();
     this.buildRoom();
     this.buildItemMeshes();
@@ -164,9 +169,10 @@ export class BenchScene {
     }
   }
 
-  static create(r: Renderer): BenchScene {
+  /** tex：生成的贴图（bench 台面、pad 皮垫）；没有就自己画 */
+  static create(r: Renderer, tex: Readonly<Record<string, ImageBitmap>> = {}): BenchScene {
     applyLook(r);
-    return new BenchScene(r);
+    return new BenchScene(r, tex);
   }
 
   private materials(): void {
@@ -205,7 +211,13 @@ export class BenchScene {
   private buildRoom(): void {
     const r = this.r;
     // 台面：木纹
-    const wood = paint(1024, 512, (g) => {
+    const woodImg = this.tex.bench;
+    const wood = woodImg !== undefined ? paint(woodImg.width, woodImg.height, (g) => {
+      g.drawImage(woodImg, 0, 0);
+      // 生成的木头偏亮：压暗一点，灯下才有明暗
+      g.fillStyle = 'rgba(10,5,2,0.28)';
+      g.fillRect(0, 0, woodImg.width, woodImg.height);
+    }) : paint(1024, 512, (g) => {
       g.fillStyle = '#4A2E1A';
       g.fillRect(0, 0, 1024, 512);
       for (let i = 0; i < 900; i++) {
@@ -231,7 +243,8 @@ export class BenchScene {
     apron.translate(0, -0.047, 0);
     r.addStatic(this.mesh('apron', apron, 'wood'), { castShadow: true });
     // 皮垫：箱子就放在它上面
-    const mat = paint(512, 384, (g) => {
+    const padImg = this.tex.pad;
+    const mat = padImg !== undefined ? paint(padImg.width, padImg.height, (g) => g.drawImage(padImg, 0, 0)) : paint(512, 384, (g) => {
       g.fillStyle = '#16291F';
       g.fillRect(0, 0, 512, 384);
       for (let i = 0; i < 5000; i++) {
@@ -244,7 +257,8 @@ export class BenchScene {
       g.strokeRect(14, 14, 484, 356);
     });
     const pad = new Geo();
-    pad.quad([-0.5, 0.004, 0.36], [0.5, 0.004, 0.36], [0.5, 0.004, -0.34], [-0.5, 0.004, -0.34], [1, 1, 1], undefined, [[0, 1], [1, 1], [1, 0], [0, 0]]);
+    // 贴图四边各收进去一点：生成的图边上有一圈亮线
+    pad.quad([-0.5, 0.004, 0.36], [0.5, 0.004, 0.36], [0.5, 0.004, -0.34], [-0.5, 0.004, -0.34], [1, 1, 1], undefined, [[0.012, 0.985], [0.988, 0.985], [0.988, 0.015], [0.012, 0.015]]);
     const padMat = r.createMaterial({ name: 'pad', kind: 'pbr', baseColor: [1, 1, 1, 1], texture: r.createTextureFromPixels(mat.pixels, mat.width, mat.height, true), roughness: 0.9, specular: 0.02, outline: false });
     r.addStatic(r.createMesh(buildMesh(pad, 'pad', { ao: false }), [padMat]), { castShadow: false, terrain: true });
     // 放战利品的绒盘
@@ -479,6 +493,7 @@ export class BenchScene {
     this.items = keep;
     if (job.layer >= 0 && job.phase !== 'ended') {
       const l = b.layers[job.layer]!;
+      let fresh = 0;
       for (const it of l.items) {
         if (it.collected || job.covers[job.layer]![coverOf(it)]!) continue;
         const key = `${it.cracked}|${it.stained}`;
@@ -491,7 +506,7 @@ export class BenchScene {
         if (v === undefined) {
           const scale = this.itemScale(it);
           const inst = this.r.addStatic(this.itemMesh(it.mat), { castShadow: true, tint: this.tintOf(it) });
-          this.items.push({ item: it, layer: job.layer, inst, local: ident(), x: it.px * 0.17, y: TRAY_Y[job.layer]! + 0.001, z: it.pz * 0.075, rot: ((it.id * 37) % 11) * 0.12 - 0.6, scale, hover: 0, tintKey: key });
+          this.items.push({ item: it, layer: job.layer, inst, local: ident(), x: it.px * 0.17, y: TRAY_Y[job.layer]! + 0.001, z: it.pz * 0.075, rot: ((it.id * 37) % 11) * 0.12 - 0.6, scale, hover: 0, tintKey: key, born: this.time + 0.16 + fresh++ * 0.14 });
         }
       }
     }
@@ -612,7 +627,7 @@ export class BenchScene {
       const perRow = 4;
       const layer = Math.floor(i / (perRow * 2));
       const k = i % (perRow * 2);
-      const inst = this.r.addStatic(this.meshes.bar!, { castShadow: true, tint: [0.95, 0.72, 0.26] });
+      const inst = this.r.addStatic(this.meshes.bar!, { castShadow: true, tint: [0.62, 0.46, 0.16] });
       trs(this.tmp, 1.02 + (k % perRow) * 0.14 + (layer % 2) * 0.03, layer * 0.037, -0.6 + Math.floor(k / perRow) * 0.075, layer % 2 === 0 ? 0 : 0.06);
       inst.setMatrix(this.tmp);
       this.bars.push(inst);
@@ -717,7 +732,10 @@ export class BenchScene {
       for (const p of this.pins) p.inst.setMatrix(mul(this.tmp2, lidRoot, p.local));
     }
     for (const v of this.items) {
-      const s = v.scale * (1 + v.hover * 0.14);
+      // 冒出来：从小到大、略微过头再回来
+      const bt = Math.max(0, Math.min(1, (this.time - v.born) / 0.24));
+      const pop = bt <= 0 ? 0.001 : 1 + 0.22 * Math.sin(bt * Math.PI) * (1 - bt) + (bt - 1) * (1 - bt) * 0;
+      const s = v.scale * (1 + v.hover * 0.14) * (bt < 1 ? Math.max(0.001, bt * bt * (3 - 2 * bt)) * pop : 1);
       trs(v.local, v.x, v.y + v.hover * 0.012, v.z, v.rot + v.hover * 0.2, 0, 0, s);
       v.inst.setMatrix(mul(this.tmp2, this.root, v.local));
     }

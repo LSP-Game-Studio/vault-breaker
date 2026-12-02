@@ -18,6 +18,7 @@
 
 ```sh
 git clone --recurse-submodules <这个仓库>
+git lfs pull    # 生成的音效和贴图走 Git LFS（没有它们游戏也能跑：声音现合成、贴图现画）
 pnpm install
 pnpm dev        # 打开终端里显示的地址（缺省 http://localhost:5183）
 pnpm build      # 生产构建，输出 apps/web/dist/
@@ -47,6 +48,8 @@ pnpm check      # 类型检查 + 单元测试（内核的每条规则、验收�
 pnpm sim 3000   # 平衡模拟：验收表 A–E（--only A 只跑一张）
 pnpm qa         # 无头 Chrome 照真人的操作把整套流程走一遍，截图在 apps/web/qa/out/
 pnpm qa:audio   # 把游戏会放的声音离线渲染出来，量五种材质互相分不分得清
+pnpm qa:samples # 开着声音跑一单：生成的音效读进来几条、放过几次
+pnpm qa:save    # 从接单板真接一单、做完、刷新页面，账还在
 ```
 
 ## 目录
@@ -58,6 +61,7 @@ pnpm qa:audio   # 把游戏会放的声音离线渲染出来，量五种材质�
 | `apps/web` | 入口页和自检脚本（`qa/`） |
 | `tools/sim` | 机器人和验收实验 |
 | `tools/assets` | 生成素材的脚本（本机 ComfyUI；游戏没有这些素材也能跑） |
+| `assets/` | 生成的音效（`audio/`）和贴图（`tex/`），各带一份 `meta.json`：提示词、种子、为什么挑它 |
 | `engine/` | dreamengine（私有子模块） |
 
 存档在浏览器的 localStorage（`vault-breaker.meta.v1`），只存局外：一单做到一半关掉，这一单就当没发生过。

@@ -61,3 +61,25 @@ export async function textToAudio({ prompt, negative = '', seconds = 2, seed = 1
   if (files.length === 0) throw new Error(`没有拿到音频输出：${JSON.stringify(outputs).slice(0, 300)}`);
   return download(files[0]);
 }
+
+/**
+ * 文字 → 图（Qwen Image 2.1，25 步 euler）。返回 PNG 的字节。宽高要是 16 的倍数。
+ * 不走"让大模型改写提示词"那一步：提示词原样用。
+ */
+export async function textToImage({ prompt, negative = '', width = 1024, height = 1024, seed = 1, prefix = 'vault/img' }) {
+  const g = {
+    unet: { class_type: 'UNETLoader', inputs: { unet_name: 'qwen_image_2.1_int8_convrot.safetensors', weight_dtype: 'default' } },
+    cache: { class_type: 'QwenImage21Cache', inputs: { device: 'auto', dtype: 'default', model: ['unet', 0] } },
+    clip: { class_type: 'CLIPLoader', inputs: { clip_name: 'qwen3vl_8b_int8_convrot.safetensors', type: 'qwen_image', device: 'default' } },
+    vae: { class_type: 'VAELoader', inputs: { vae_name: 'qwen_image_2.1_vae_bf16.safetensors' } },
+    text: { class_type: 'TextEncodeQwenImage21', inputs: { prompt, negative_prompt: negative, resolution: 1024, clip: ['clip', 0] } },
+    latent: { class_type: 'EmptyLatentImage', inputs: { width, height, batch_size: 1 } },
+    sample: { class_type: 'KSampler', inputs: { seed, steps: 25, cfg: 1, sampler_name: 'euler', scheduler: 'simple', denoise: 1, model: ['cache', 0], positive: ['text', 0], negative: ['text', 1], latent_image: ['latent', 0] } },
+    decode: { class_type: 'VAEDecode', inputs: { samples: ['sample', 0], vae: ['vae', 0] } },
+    save: { class_type: 'SaveImage', inputs: { images: ['decode', 0], filename_prefix: prefix } },
+  };
+  const outputs = await run(g, { timeoutMs: 900000 });
+  const files = Object.values(outputs).flatMap((o) => o.images ?? []);
+  if (files.length === 0) throw new Error(`没有拿到图片输出：${JSON.stringify(outputs).slice(0, 300)}`);
+  return download(files[0]);
+}

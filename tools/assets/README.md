@@ -36,4 +36,20 @@ node apps/web/qa/samples.mjs                      # 开着声音跑一单，看�
 游戏读进来之后自己做的事（`packages/game/src/audio.ts`）：把每条的峰值拉平到同一个响度、跳过开头的空白；环境声把开头两秒等功率叠到结尾上做成无缝循环。
 所以入库的文件就是 ComfyUI 的原始输出（Opus 128k），没有另外的后处理。
 
+## 贴图
+
+| | |
+|---|---|
+| `make-images.mjs` | 提示词（在文件开头）、出候选、入库（压成 JPG）。`comfy.mjs` 的 `textToImage` 用 Qwen Image 2.1（25 步 euler） |
+| `assets/tex/bench.jpg` | 台面的木头（1792×800，俯拍的旧胡桃木板） |
+| `assets/tex/pad.jpg` | 箱子底下的皮垫（1344×928，墨绿皮面、一圈缝线） |
+| `assets/tex/meta.json` | 每张的提示词、种子、为什么挑它 |
+
+```sh
+node tools/assets/make-images.mjs gen all                    # 每张出 3 个种子到 .cache/image-candidates/
+node tools/assets/make-images.mjs pick bench 201 "为什么"    # 看过之后入库
+```
+
+图是我自己逐张看过挑的（`.cache/image-candidates/<名字>/s<种子>.small.jpg`）。没有这两张图时，场景用画布现画一张木纹和一张皮垫。
+
 所有二进制文件走 Git LFS（`.gitattributes`）。

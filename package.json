@@ -16,6 +16,7 @@
     "qa": "node apps/web/qa/play.mjs",
     "qa:audio": "node apps/web/qa/audio.mjs",
     "qa:samples": "node apps/web/qa/samples.mjs",
+    "qa:save": "node apps/web/qa/save.mjs",
     "assets:audio": "node tools/assets/make-audio.mjs"
   },
   "devDependencies": {

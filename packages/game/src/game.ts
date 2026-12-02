@@ -70,6 +70,8 @@ export interface GameOptions {
   kv: KeyValue;
   sound: Sound;
   params: URLSearchParams;
+  /** 生成的贴图（名字 → 图）：没有就用场景自己画的 */
+  textures?: Readonly<Record<string, ImageBitmap>>;
 }
 
 const SAVE_KEY = 'vault-breaker.meta.v1';
@@ -180,7 +182,7 @@ export class Game implements HudHost {
 
   static async create(o: GameOptions): Promise<Game> {
     const r = o.renderer;
-    const scene = BenchScene.create(r);
+    const scene = BenchScene.create(r, o.textures ?? {});
     const ui = createUi({ measure: createCanvasMeasure(new OffscreenCanvas(8, 8).getContext('2d')!), glyphs: '0123456789$,.:−-+ ', sprites: {} });
     const seedParam = o.params.get('seed');
     const seed = seedParam !== null ? Number(seedParam) >>> 0 : (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
@@ -425,11 +427,15 @@ export class Game implements HudHost {
         sc.flash([1, 0.85, 0.5], 2, 0.3);
         this.say(e.drilled ? '钻开了' : '锁开了', C.brass, 1.2);
         break;
-      case 'peel':
+      case 'peel': {
         so.peel();
         sc.peelCloth(e.layer, e.half);
         if (e.empty) this.say('这半边是空的', C.inkSoft, 1);
+        // 绒布掀开，下面的东西一件接一件露出来：各自轻轻响一下
+        const shown = job.box.layers[e.layer]!.items.filter((it) => !it.collected && coverOf(it) === e.half);
+        shown.forEach((it, i) => this.at(0.16 + i * 0.14, () => so.one({ t: i, kind: it.mat === 'liquid' ? 'slosh' : 'impact', mat: it.mat, mass: it.mass / it.pieces, speed: 0.3, gain: it.mat === 'cash' ? 0.3 : 0.22, ring: it.mat === 'glass' ? 0.4 : 0.1, layer: 0, pan: it.px * 0.5 }, shell)));
         break;
+      }
       case 'collect': {
         const it = e.item;
         const big = it.grade === 2 || it.secret;
