@@ -18,7 +18,7 @@
     "qa:samples": "node apps/web/qa/samples.mjs",
     "qa:save": "node apps/web/qa/save.mjs",
     "assets:audio": "node tools/assets/make-audio.mjs",
-    "deploy:web": "pnpm check && pnpm build && node scripts/deploy-site.mjs vault apps/web/dist",
+    "deploy:web": "pnpm check && pnpm build && node scripts/deploy-site.mjs vault apps/web/dist && pnpm deploy:firebase",
     "deploy:firebase": "pnpm dlx firebase-tools@15 deploy --only hosting --non-interactive"
   },
   "devDependencies": {
