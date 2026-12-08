@@ -12,7 +12,7 @@
 
 首个可玩版本（M1）。设计、调出来的数和验收表在 [docs/设计.md](docs/设计.md)。
 
-**在线试玩：<https://lsp-vault-breaker.web.app>**（需要支持 WebGPU 的桌面浏览器；`pnpm deploy:web` 发布）
+**在线试玩：<https://vault.lspstudio.app>**（需要支持 WebGPU 的桌面浏览器；`pnpm deploy:web` 发布）
 
 ## 运行
 
