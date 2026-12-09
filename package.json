@@ -1,5 +1,6 @@
 {
   "name": "vault-breaker",
+  "round": "m1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.19.0",

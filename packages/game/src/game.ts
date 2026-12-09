@@ -2,7 +2,9 @@
 // 一单活是实时的：每帧把"手上按着什么"告诉内核、让它走一小步，再把它吐出来的事件变成声音、动画和提示。
 // 存档：只存局外（Meta），每次结算、每次买东西之后写一遍。一单做到一半关掉 = 这一单没发生过。
 // 地址参数：?seed=数字（固定随机）  ?fresh=1（不读存档）  ?mute=1  ?speed=倍数（QA 快进）
-// 调试：window.__game（state / act / hold / key / find / cheat……）。
+//   ?bench=幕（调试：直接停在一单开着的三层黑活上，不用操作；测性能用，配 fresh=1）
+//   ?q=low|mid|high（画质档，渲染器读，见 apps/web/src/main.ts；缺省按设备）
+// 调试：window.__game（state / act / hold / key / find / cheat……；state().quality = 画质档）。
 import type { Renderer, ShapeLayer } from '@dream/engine';
 import { cell, createCanvasMeasure, createUi } from '@dream/ui';
 import type { Rgba, Ui, UiProbe } from '@dream/ui';
@@ -194,6 +196,9 @@ export class Game implements HudHost {
     game.attachInput();
     game.layout();
     if (game.meta.jobs === 0) game.say('接一单试试。按 H 看怎么读一只封着的箱子。', C.brass, 6);
+    const benchAct = o.params.get('bench');
+    // 只在 fresh=1（内存里的空存档）下认：它用调试口子直接开一单，不该碰到玩家真的存档
+    if (benchAct !== null && o.params.get('fresh') === '1') game.benchDemo(Number(benchAct) || 3);
     r.warm();
     await r.ready();
     return game;
@@ -848,6 +853,21 @@ export class Game implements HudHost {
     this.dirty = true;
   }
 
+  /** 调试 ?bench=幕：直接上一单三层的黑活，锁已开、第一层两块绒布已掀；不碰它就一直停在这一刻（门外照常巡逻，钟拨到 99 分）。测性能用 */
+  private benchDemo(act: number): void {
+    this.api().cheat.start({ kind: 'black', act, layers: 3, lock: 'pins' });
+    const job = this.job!;
+    job.clock = 99 * 60;
+    startLock(job);
+    const p = job.lock.pins;
+    while (p.index < p.set.length) {
+      p.phase[p.index] = 0;
+      pinSet(job);
+    }
+    peel(job, 0);
+    peel(job, 1);
+  }
+
   private save(): void {
     try {
       this.kv.setItem(SAVE_KEY, JSON.stringify(this.meta));
@@ -1038,6 +1058,8 @@ export class Game implements HudHost {
           secret: this.secretAsk?.name ?? null,
           toast: this.toast?.text ?? null,
           settlement: this.settlement,
+          // 画质档（调试读数，玩家看不见）：如 "low q=low · 3D ×1.22"、桌面 "high auto:desktop · off"；渲染器没开画质档 = null
+          quality: this.r.quality?.label ?? null,
         };
       },
       act: (name, arg) => this.act(name, arg),

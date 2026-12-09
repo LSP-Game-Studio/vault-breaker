@@ -1,9 +1,14 @@
 // 灯下黑箱的游戏入口（index.html）。一张画布，界面全部由显卡画。
 // 启动：WebGPU 在不在 → 渲染器 → @vault/game 的 Game（接单板 → 一单活 → 结算 → 接单板……）→ 前几帧画完 → window.__ready。
 // 起不来（没有 WebGPU、渲染器报错）时显示 index.html 里那一页 DOM——这是唯一允许的 DOM 回退。
+// 另外只有角上的版本角标是 DOM（引擎的 tools/buildinfo，不进游戏界面的布局；?bare=1 时不显示）。
 // 存档：localStorage（只存局外）；读不了就放在内存里。声音：WebAudio 现合成，第一次按下之后才出声（?mute=1 静音）；
 // assets/audio/ 下有生成的音效时垫在合成的上面（没有也照常跑）。
 // 地址参数和调试接口见 packages/game/src/game.ts 开头；调试：window.__game、window.__audio（声音验收用）。
+// 画质档：渲染器按设备自己选（桌面 high = 和不用画质档逐像素相同；手机 low：1 采样、不开 AO / 泛光，暗角留着）；?q=low|mid|high 强制，
+// 现在是哪一档看 window.__game.state().quality。
+import type { BuildInfo } from '@dream/buildinfo';
+import { mountBuildBadge } from '@dream/buildinfo/badge';
 import { Renderer, WebGpuUnavailableError, createGpuContext } from '@dream/engine';
 import { Game, NullSound, SynthSound, memoryKv, renderTraceFeatures } from '@vault/game';
 import type { GameApi, KeyValue, SampleManifest } from '@vault/game';
@@ -20,6 +25,12 @@ declare global {
     __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; knock(shell: Shell, seed: number, layers: number): Promise<Record<string, number>>; mats: readonly Mat[] };
   }
 }
+
+/** 构建时注入（vite.config.ts 的 buildInfo 插件）：这一版的版本号 */
+declare const __BUILD__: BuildInfo;
+// 左下角的版本号（点一下复制完整的版本号）；同时挂到 window.__BUILD__。?bare=1 时不显示。
+// 放左下：界面的左栏从上往下排、底栏左右各让出 330 / 360，这一角什么都没有；右下在竖屏时会压到底栏的按钮
+mountBuildBadge(__BUILD__, { corner: 'bl', copiedText: '已复制' });
 
 function fail(title: string, text: string, detail = ''): void {
   const box = document.getElementById('fallback')!;
@@ -109,8 +120,11 @@ async function boot(): Promise<void> {
   let renderer: Renderer;
   try {
     const gpu = await createGpuContext(canvas);
+    // 画质档：桌面自动选 high，什么都不动；手机 low、平板 mid（引擎的 quality.ts）。地址参数 ?q=low|mid|high 可以强制某一档
     renderer = await Renderer.create(gpu, {
       autoResize: true,
+      quality: 'auto',
+      qualityParams: params,
       onError: (m) => {
         console.error(m);
         if (window.__ready !== true) fail('画面起不来', '渲染器报错了。', m);

@@ -43,6 +43,8 @@ pnpm build      # 生产构建，输出 apps/web/dist/
 
 地址参数：`?seed=数字` 固定随机，`?fresh=1` 不读存档，`?mute=1` 静音，`?speed=倍数` 快进。
 
+画面左下角的小字是版本号（`轮次 · 提交`），点一下复制；反馈问题时带上它。线上的 `/build.json` 是同一个版本号。开新一轮只改仓库根 `package.json` 的 `"round"`。
+
 ## 检查
 
 ```sh
