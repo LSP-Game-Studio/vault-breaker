@@ -10,27 +10,53 @@
 import type { BuildInfo } from '@dream/buildinfo';
 import { mountBuildBadge } from '@dream/buildinfo/badge';
 import { Renderer, WebGpuUnavailableError, createGpuContext } from '@dream/engine';
+import { language, missing, pickLanguage, setLanguage, t } from '@dream/i18n';
 import { Game, NullSound, SynthSound, memoryKv, renderTraceFeatures } from '@vault/game';
 import type { GameApi, KeyValue, SampleManifest } from '@vault/game';
 import { MATS, SHELL, createRng, generateBox, probe } from '@vault/kernel';
 import type { Mat, ProbeAction, Shell } from '@vault/kernel';
+import en from '../../../locales/en.json';
 
 declare global {
   interface Window {
     __ready?: boolean;
     __error?: string;
     __game?: GameApi;
+    __i18n?: { language: typeof language; missing: typeof missing };
     /** 声音（调试：loaded 看生成的音效读进来几条，samplesPlayed 看放过几次） */
     __sound?: SynthSound;
     __audio?: { render(mat: Mat, action: ProbeAction, shell: Shell, seed: number): Promise<Record<string, number>>; knock(shell: Shell, seed: number, layers: number): Promise<Record<string, number>>; mats: readonly Mat[] };
   }
 }
 
+function initLanguage(): void {
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem('lsp-lang');
+  } catch {
+    // 隐私模式或被禁
+  }
+  const lang = pickLanguage({ search: location.search, stored, preferred: navigator.languages, supported: ['zh', 'en'], fallback: 'en' });
+  if (new URLSearchParams(location.search).has('lang')) {
+    try {
+      window.localStorage.setItem('lsp-lang', lang);
+    } catch {
+      // 存不了就算了
+    }
+  }
+  setLanguage(lang, { en });
+  window.__i18n = { language, missing };
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+  document.title = t('灯下黑箱');
+}
+
+initLanguage();
+
 /** 构建时注入（vite.config.ts 的 buildInfo 插件）：这一版的版本号 */
 declare const __BUILD__: BuildInfo;
 // 左下角的版本号（点一下复制完整的版本号）；同时挂到 window.__BUILD__。?bare=1 时不显示。
 // 放左下：界面的左栏从上往下排、底栏左右各让出 330 / 360，这一角什么都没有；右下在竖屏时会压到底栏的按钮
-mountBuildBadge(__BUILD__, { corner: 'bl', copiedText: '已复制' });
+mountBuildBadge(__BUILD__, { corner: 'bl', copiedText: t('已复制') });
 
 function fail(title: string, text: string, detail = ''): void {
   const box = document.getElementById('fallback')!;
@@ -39,7 +65,7 @@ function fail(title: string, text: string, detail = ''): void {
   document.getElementById('fallback-detail')!.textContent = detail;
   box.classList.add('on');
   (document.getElementById('view') as HTMLCanvasElement).style.display = 'none';
-  window.__error = `${title}：${text}${detail ? `\n${detail}` : ''}`;
+  window.__error = `${title}：${text}${detail ? `\n${detail}` : ''}`; // i18n-ignore
 }
 
 /** localStorage；用不了（隐私模式、被禁）就放在内存里 */
@@ -127,12 +153,12 @@ async function boot(): Promise<void> {
       qualityParams: params,
       onError: (m) => {
         console.error(m);
-        if (window.__ready !== true) fail('画面起不来', '渲染器报错了。', m);
+        if (window.__ready !== true) fail(t('画面起不来'), t('渲染器报错了。'), m);
       },
     });
   } catch (e) {
-    if (e instanceof WebGpuUnavailableError) fail('这个浏览器不支持 WebGPU', '请用新版的 Chrome / Edge（桌面版 113 以上）打开。', e.message);
-    else fail('画面起不来', '渲染器没能启动。', String((e as Error)?.stack ?? e));
+    if (e instanceof WebGpuUnavailableError) fail(t('这个浏览器不支持 WebGPU'), t('请用新版的 Chrome / Edge（桌面版 113 以上）打开。'), e.message);
+    else fail(t('画面起不来'), t('渲染器没能启动。'), String((e as Error)?.stack ?? e));
     return;
   }
   let sound: SynthSound | NullSound;
@@ -153,4 +179,4 @@ async function boot(): Promise<void> {
   window.__ready = true;
 }
 
-boot().catch((e) => fail('启动失败', '出了点意外。', String((e as Error)?.stack ?? e)));
+boot().catch((e) => fail(t('启动失败'), t('出了点意外。'), String((e as Error)?.stack ?? e)));
