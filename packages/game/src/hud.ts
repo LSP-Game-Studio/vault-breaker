@@ -4,7 +4,7 @@
 //           右：桌上已经拿出来的东西和总值；下：这一阶段能做的事；上方正中留空——那里是门缝
 //   盖在上面的：盲拍条、私藏怎么办、X 光、结算、工坊、暗墙、怎么读箱
 // 每帧在变的数（波形、噪音、警觉、进度）是 Cell：改了只改实例行，不对账、不布局。
-import { t } from '@dream/i18n';
+import { isSourceLanguage, t } from '@dream/i18n';
 import { bar, box, col, glyphs, row, scroll, spacer, text } from '@dream/ui';
 import type { Cell, Layout, Look, Rgba, UiNode } from '@dream/ui';
 import {
@@ -114,11 +114,12 @@ function button(id: string, label: string, onTap: (() => void) | null, o: Button
   const kids: UiNode[] = [T(label, o.size ?? 16, ink, 700, { wrap: false })];
   if (o.sub !== undefined) kids.push(T(o.sub, 11.5, o.disabled === true ? C.disabledInk : kind === 'primary' ? C.brassInk : C.inkSoft, 400, { wrap: false }));
   const hold = o.hold;
+  const padX = isSourceLanguage() ? 16 : 8;
   return col(
     {
       id,
       key: id,
-      layout: { width: o.w ?? 'auto', height: o.h ?? 48, padding: [0, 16], align: 'center', justify: 'center', gap: 1, shrink: 0, ...(o.grow !== undefined ? { grow: o.grow } : {}) },
+      layout: { width: o.w ?? 'auto', height: o.h ?? 48, padding: [0, padX], align: 'center', justify: 'center', gap: 1, shrink: 0, ...(o.grow !== undefined ? { grow: o.grow } : {}) },
       look: { fill, radius: 9, border: { width: 1.5, color: edge } },
       states: { hover: { fill: hover }, press: { fill: C.buttonPress }, disabled: { fill: C.disabled, border: { width: 1.5, color: C.edge } } },
       ...(o.disabled === true ? { disabled: true } : {}),
@@ -245,9 +246,11 @@ function instrument(h: HudHost, job: Job): UiNode {
   kids.push(kv(t('总重'), h.lastWeight !== null ? `${h.lastWeight.toFixed(1)} kg` : t('没掂过'), C.ink));
   kids.push(T(t('这种{shell}空着大约 {mass} kg', { shell: t(shell.name), mass: shell.mass }), 11.5, C.inkDim));
   if (h.meta.up.spectrum > 0) {
+    const bandLabelW = isSourceLanguage() ? 30 : 48;
+    const bandBarW = isSourceLanguage() ? 222 : 204;
     kids.push(T(t('频谱仪：是什么在响'), 12.5, C.brass, 700));
-    MATS.forEach((m, i) => kids.push(row({ key: `band-${m}`, layout: { gap: 6, align: 'center' } }, [T(t(MAT[m].name), 11.5, MAT_UI[m], 700, { layout: { width: 30 } }), bar(c.bands[i]!, { fill: MAT_UI[m], back: [0, 0, 0, 0.5], radius: 3, layout: { width: 222, height: 6 } })])));
-    kids.push(row({ layout: { gap: 6, align: 'center' } }, [T(t('空腔'), 11.5, C.cyan, 700, { layout: { width: 30 } }), bar(c.bands[5]!, { fill: C.cyan, back: [0, 0, 0, 0.5], radius: 3, layout: { width: 222, height: 6 } })]));
+    MATS.forEach((m, i) => kids.push(row({ key: `band-${m}`, layout: { gap: 6, align: 'center' } }, [T(t(MAT[m].name), 11.5, MAT_UI[m], 700, { wrap: false, layout: { width: bandLabelW } }), bar(c.bands[i]!, { fill: MAT_UI[m], back: [0, 0, 0, 0.5], radius: 3, layout: { width: bandBarW, height: 6 } })])));
+    kids.push(row({ layout: { gap: 6, align: 'center' } }, [T(t('空腔'), 11.5, C.cyan, 700, { wrap: false, layout: { width: bandLabelW } }), bar(c.bands[5]!, { fill: C.cyan, back: [0, 0, 0, 0.5], radius: 3, layout: { width: bandBarW, height: 6 } })]));
   } else kids.push(T(t('仪表只画震动和重心，不告诉你是什么——那得靠听和看。'), 11, C.inkDim));
   // 波形和重心是引擎的屏幕形状画的（每帧在变）：这两块不铺底色，留给它们
   return col({ id: 'instrument', key: 'instrument', layout: { width: 290, inset: { left: 20, top } } }, [
@@ -306,7 +309,8 @@ function xrayPanel(h: HudHost, job: Job): UiNode {
 
 function probeButtons(h: HudHost, job: Job): UiNode[] {
   const ok = canProbe(job);
-  const mk = (a: ProbeAction, key: string): UiNode => button(`probe-${a}`, t(PROBE_NAME[a]), () => h.act('probe', a), { disabled: !ok, sub: key, w: 96 });
+  const en = !isSourceLanguage();
+  const mk = (a: ProbeAction, key: string): UiNode => button(`probe-${a}`, t(PROBE_NAME[a]), () => h.act('probe', a), { disabled: !ok, sub: key, w: en ? 100 : 96, ...(en ? { size: 14.5 } : {}) });
   return [mk('knockSide', 'Q'), mk('knockBottom', 'W'), mk('shake', 'E'), mk('tiltL', 'A'), mk('tiltR', 'D'), mk('heft', 'S')];
 }
 
@@ -338,7 +342,8 @@ function actionBar(h: HudHost, job: Job): UiNode {
     const left = leftInLayer(job);
     const covered = job.covers[job.layer]!.some((x) => x);
     kids.push(...probeButtons(h, job));
-    kids.push(button('btn-plate', t('往下撬'), () => h.act('plate'), { kind: 'danger', sub: 'X', w: 110 }));
+    const en = !isSourceLanguage();
+    kids.push(button('btn-plate', t('往下撬'), () => h.act('plate'), { kind: 'danger', sub: 'X', w: en ? 114 : 110, ...(en ? { size: 15 } : {}) }));
     kids.push(button('btn-cash', job.kind === 'commission' ? t('交活') : t('见好就收'), () => h.act('cash'), { kind: 'good', sub: t('回车'), w: 120 }));
     coach = covered ? t('点绒布掀开（或按空格）。') : left > 0 ? t('一件件拿（点它，或按空格）。') : t('这一层拿完了。见好就收，还是往下撬？敲敲箱底、再掂一掂，听听下面还有没有东西。');
   } else if (job.phase === 'plate') {
@@ -355,12 +360,13 @@ function actionBar(h: HudHost, job: Job): UiNode {
   } else if (job.phase === 'trap' && job.trap?.kind === 'dye') {
     const names = [t('红线'), t('蓝线'), t('黄线')];
     const cols = [C.red, C.cyan, C.brass];
+    const en = !isSourceLanguage();
     for (let i = 0; i < 3; i++) {
       kids.push(
         col({ key: `wire-${i}`, layout: { width: 150, gap: 5, padding: 8 }, look: { fill: C.panelLight, radius: 9, border: { width: job.trap.hover === i ? 2.5 : 1.5, color: cols[i]! } } }, [
           row({ layout: { justify: 'between', align: 'center' } }, [T(names[i]!, 14, cols[i]!, 700), T(job.trap.hover === i ? t('在听') : '', 11.5, C.inkSoft)]),
           bar(c.pulse[i]!, { fill: cols[i]!, back: [0, 0, 0, 0.5], radius: 3, layout: { width: 134, height: 8 } }),
-          row({ layout: { gap: 6 } }, [button(`listen-${i}`, t('听'), () => h.act('listen', i), { sub: `${i + 1}`, h: 40, w: 62, size: 14 }), button(`cut-${i}`, t('剪'), () => h.act('cut', i), { kind: 'danger', sub: 'ZXC'[i]!, h: 40, w: 62, size: 14 })]),
+          row({ layout: { gap: 6 } }, [button(`listen-${i}`, t('听'), () => h.act('listen', i), { sub: `${i + 1}`, h: 40, w: en ? 68 : 62, size: en ? 13.5 : 14 }), button(`cut-${i}`, t('剪'), () => h.act('cut', i), { kind: 'danger', sub: 'ZXC'[i]!, h: 40, w: en ? 56 : 62, size: en ? 13.5 : 14 })]),
         ]),
       );
     }

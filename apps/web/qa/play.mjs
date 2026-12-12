@@ -7,11 +7,12 @@
 //   F 工坊买东西、暗墙、帮助、频谱仪和 X 光
 // 每一步对一下状态（window.__game.state()），关键画面截图到 apps/web/qa/out/。
 // 箱子用调试接口指定（cheat.start）：只为了让每种机关每次都出现；操作本身走的是真实的输入。
-// 用法：node apps/web/qa/play.mjs [--headed] [--size 1600x900]
+// 用法：node apps/web/qa/play.mjs [--headed] [--size 1600x900] [--lang zh|en]
 import { sleep, start } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const sizeArg = argv.includes('--size') ? argv[argv.indexOf('--size') + 1] : '1600x900';
+const langArg = argv.includes('--lang') ? argv[argv.indexOf('--lang') + 1] : '';
 const [width, height] = sizeArg.split('x').map(Number);
 const q = await start({ width, height, headed: argv.includes('--headed') });
 const st = () => q.state();
@@ -68,7 +69,7 @@ async function freshPatrol(until) {
 
 let exitCode = 0;
 try {
-  await q.open('fresh=1&mute=1&seed=7');
+  await q.open(`fresh=1&mute=1&seed=7${langArg ? `&lang=${langArg}` : ''}`);
   let s = await st();
   q.check('开在接单板上', s.screen === 'board' && s.cash === 300);
   await q.shot('01-board');
@@ -233,7 +234,7 @@ try {
   await q.act('cash');
   await sleep(700);
   s = await st();
-  q.check('热切割的钱记在结算里', s.settlement.lines.some((l) => l.label === '热切割' && l.amount < 0) && s.cash !== cash0);
+  q.check('热切割的钱记在结算里', s.settlement.lines.some((l) => (l.label === '热切割' || l.label === 'Thermal Cut') && l.amount < 0) && s.cash !== cash0);
   await q.key('Enter', 300);
 
   // 实心底
@@ -246,7 +247,7 @@ try {
   await q.act('cash');
   await sleep(700);
   s = await st();
-  q.check('撬了实心箱底：赔钱', s.settlement.lines.some((l) => l.label.includes('实心')));
+  q.check('撬了实心箱底：赔钱', s.settlement.lines.some((l) => l.label.includes('实心') || l.label.includes('Solid Base')));
   await q.key('Enter', 300);
 
   // ── D 被破门 ──
