@@ -1,3 +1,4 @@
+// i18n: strings
 // 内容表：五种材质的物理脾气、物件模板、三种箱壳、升级、各幕的数。所有"数"都在这一个文件里，调平衡只动这里。
 // 材质的物理数决定它在箱子里怎么动、撞出来多响（probe.ts 用），不是"摇一下查表报名字"。
 
@@ -64,6 +65,13 @@ export const TRAP_NAME: Readonly<Record<TrapKind, string>> = { dye: '染料弹',
 
 export type JobKind = 'commission' | 'auction' | 'site' | 'black';
 export const KIND_NAME: Readonly<Record<JobKind, string>> = { commission: '委托', auction: '盲拍', site: '夜活', black: '黑箱' };
+
+export const BLURB: Readonly<Record<JobKind, readonly string[]>> = {
+  commission: ['客人忘了密码，要完好无损地打开。', '遗产清点：打开，逐件登记，别碰坏。', '法拍行送来的，开出来的东西归委托人。'],
+  auction: ['封存的无主箱。只许敲、摇、倾、掂，拍下来才能开。'],
+  site: ['搬不走的死箱，只能夜里上门拆。门外有人巡逻，到点换班。'],
+  black: ['来路别问。装甲壳，里面十有八九带机关。东西归你，但是黑货。'],
+};
 
 /** 各幕的数（下标 = 幕 − 1） */
 export const ACT = {

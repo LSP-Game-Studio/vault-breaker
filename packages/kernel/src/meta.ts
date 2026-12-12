@@ -1,7 +1,8 @@
 // 局外：铺子的账。存款、房租、口碑、风声（嫌疑）、三幕的门槛、台面上的工具和背后的暗墙。
 // 一单活做完在这里结算。失手的代价有界：最多丢这一箱和一笔打点费，工具、存款之外的积累、收藏从不回滚。
 // 暗墙是"带出即上墙"：稀世货和私藏自动登记成一件藏品，同时照样卖钱——不用在"留着看"和"换钱"之间纠结。
-import { ACT, RENT_EVERY, TUNE, UPGRADES, upgradeDef } from './content';
+import { t } from '@dream/i18n';
+import { ACT, BLURB, RENT_EVERY, TUNE, UPGRADES, upgradeDef } from './content';
 import type { JobKind, Mat, UpgradeId } from './content';
 import { fullValue, generateBox, itemById } from './box';
 import type { Box, BoxSpec } from './box';
@@ -144,12 +145,9 @@ export function rentNow(m: Meta): number {
   return ACT.rent[m.act - 1]!;
 }
 
-const BLURB: Readonly<Record<JobKind, readonly string[]>> = {
-  commission: ['客人忘了密码，要完好无损地打开。', '遗产清点：打开，逐件登记，别碰坏。', '法拍行送来的，开出来的东西归委托人。'],
-  auction: ['封存的无主箱。只许敲、摇、倾、掂，拍下来才能开。'],
-  site: ['搬不走的死箱，只能夜里上门拆。门外有人巡逻，到点换班。'],
-  black: ['来路别问。装甲壳，里面十有八九带机关。东西归你，但是黑货。'],
-};
+export function offerTitle(o: Pick<Offer, 'title' | 'rich'>): string {
+  return o.rich > 1 ? t('{title}（高价死箱）', { title: t(o.title) }) : t(o.title);
+}
 
 function makeOffer(m: Meta, r: Rng, kind: JobKind, rich = 1): Offer {
   const ai = m.act - 1;
@@ -159,7 +157,7 @@ function makeOffer(m: Meta, r: Rng, kind: JobKind, rich = 1): Offer {
   const seed = (rngInt(r, 0x7fffffff) + 1) >>> 0;
   // 标题从这只箱子本身来（同一个种子生成的箱子就是同一只）
   const box = generateBox(createRng(seed), { kind, act: m.act, rich });
-  return { id: m.nextOffer++, kind, act: m.act, title: rich > 1 ? `${box.title}（高价死箱）` : box.title, blurb: BLURB[kind][rngInt(r, BLURB[kind].length)]!, fee, entry, rich, seed };
+  return { id: m.nextOffer++, kind, act: m.act, title: box.title, blurb: BLURB[kind][rngInt(r, BLURB[kind].length)]!, fee, entry, rich, seed };
 }
 
 /** 换一板新活 */
@@ -191,8 +189,8 @@ export type Taken = { ok: true; job: Job; auction: Auction | null; offer: Offer 
 /** 接一单。夜活 / 黑箱先付门道费；盲拍返回一场拍卖（拍下才付钱） */
 export function takeOffer(m: Meta, offerId: number): Taken {
   const offer = m.offers.find((x) => x.id === offerId);
-  if (offer === undefined) return { ok: false, why: '这单已经不在板上了' };
-  if (offer.entry > m.cash) return { ok: false, why: `门道费要 $${offer.entry}，钱不够` };
+  if (offer === undefined) return { ok: false, why: t('这单已经不在板上了') };
+  if (offer.entry > m.cash) return { ok: false, why: t('门道费要 ${entry}，钱不够', { entry: offer.entry }) };
   const box = boxOf(offer);
   const r = createRng((offer.seed ^ 0x5bd1e995) >>> 0);
   m.cash -= offer.entry;
@@ -241,78 +239,78 @@ export function settle(m: Meta, offer: Offer, job: Job | null, paid = 0): Settle
     total += Math.round(amount);
   };
   const outcome = job?.outcome ?? 'cashed';
-  const title = offer.title;
+  const title = offerTitle(offer);
   const frontCut = 1 - 0.3 * m.up.front;
 
   if (job !== null) {
     const box = job.box;
     const items = job.table.map((id) => itemById(box, id)!);
     if (offer.kind === 'commission') {
-      add('手工费', offer.fee);
+      add(t('手工费'), offer.fee);
       let lost = 0;
       for (const l of box.layers) for (const it of l.items) if (it.cracked || it.stained) lost += it.base - it.value;
       const clean = lost === 0 && !job.stats.solidPry;
-      if (clean && job.layer >= 0) add('完好无损的小费', offer.fee * TUNE.tip);
+      if (clean && job.layer >= 0) add(t('完好无损的小费'), offer.fee * TUNE.tip);
       let found = 0;
       for (const it of items) {
         const deep = box.layers.findIndex((l) => l.items.includes(it)) > 0;
         if (job.skimmed.includes(it.id)) {
-          add(`私吞：${it.name}`, it.value * TUNE.skimSell * mult);
+          add(t('私吞：{name}', { name: t(it.name) }), it.value * TUNE.skimSell * mult);
           addPiece(m, pieces, { name: it.name, mat: it.mat, value: it.value, secret: true, source: title });
           susp += 8 * frontCut;
           if (chance(r, 0.25)) {
             rep -= 12;
-            lines.push({ label: '委托人好像知道箱里少了东西', amount: 0, tone: 'note' });
+            lines.push({ label: t('委托人好像知道箱里少了东西'), amount: 0, tone: 'note' });
           }
         } else if (deep) {
           found += it.value;
           if (it.secret) rep += 6;
         }
       }
-      if (found > 0) add('暗格里的东西如数上交：酬谢', found * TUNE.finder);
+      if (found > 0) add(t('暗格里的东西如数上交：酬谢'), found * TUNE.finder);
       if (lost > 0) {
-        add('碰坏了委托人的东西：赔偿', -Math.min(offer.fee * 3, lost * 0.5));
+        add(t('碰坏了委托人的东西：赔偿'), -Math.min(offer.fee * 3, lost * 0.5));
         rep -= 4;
       }
       if (job.stats.solidPry) {
-        add('把实心箱底撬坏了：赔偿', -offer.fee * 0.5);
+        add(t('把实心箱底撬坏了：赔偿'), -offer.fee * 0.5);
         rep -= 5;
       }
       if (clean) rep += 3;
     } else if (outcome === 'busted') {
       const gone = tableValue(job);
-      lines.push({ label: `门被撞开：桌上的东西全丢了（值 $${Math.round(gone)}）`, amount: 0, tone: 'note' });
-      add('打点费', -ACT.bail[offer.act - 1]!);
+      lines.push({ label: t('门被撞开：桌上的东西全丢了（值 ${value}）', { value: Math.round(gone) }), amount: 0, tone: 'note' });
+      add(t('打点费'), -ACT.bail[offer.act - 1]!);
       susp += 10 * frontCut;
       m.stats.busts++;
     } else {
       const rate = offer.kind === 'black' ? TUNE.blackSell[m.up.front]! : offer.kind === 'site' ? TUNE.siteSell : 1;
       const v = tableValue(job);
-      const label = offer.kind === 'black' ? `黑货出手（${Math.round(rate * 100)}%）` : offer.kind === 'site' ? '销赃（九折）' : '开出来的货出手';
+      const label = offer.kind === 'black' ? t('黑货出手（{pct}%）', { pct: Math.round(rate * 100) }) : offer.kind === 'site' ? t('销赃（九折）') : t('开出来的货出手');
       add(label, v * rate * mult);
-      if (outcome === 'timeout') lines.push({ label: '换班了：没来得及开的就留在那了', amount: 0, tone: 'note' });
+      if (outcome === 'timeout') lines.push({ label: t('换班了：没来得及开的就留在那了'), amount: 0, tone: 'note' });
       for (const it of items) if ((it.grade === 2 || it.secret) && !it.cracked) addPiece(m, pieces, { name: it.name, mat: it.mat, value: it.value, secret: it.secret, source: title });
       if (offer.kind === 'site') susp += 2 * frontCut;
       if (offer.kind === 'black') susp += 4 * frontCut;
     }
-    if (paid > 0) lines.push({ label: `拍下这只箱子花了 $${paid}`, amount: 0, tone: 'note' });
-    if (offer.entry > 0) lines.push({ label: `门道费 $${offer.entry}（进场时付了）`, amount: 0, tone: 'note' });
-    if (job.fees > 0) add('热切割', -job.fees);
+    if (paid > 0) lines.push({ label: t('拍下这只箱子花了 ${paid}', { paid }), amount: 0, tone: 'note' });
+    if (offer.entry > 0) lines.push({ label: t('门道费 ${entry}（进场时付了）', { entry: offer.entry }), amount: 0, tone: 'note' });
+    if (job.fees > 0) add(t('热切割'), -job.fees);
     if (job.door === null && job.stats.tripped > 0) susp += 5 * frontCut;
     m.stats.cracked += job.stats.cracked;
     m.stats.blasts += job.stats.blasts;
     // 复盘：没开的那几层里到底还有什么（读箱读得准不准，这里对答案）
     const unopened = job.box.layers.filter((l) => !l.opened);
     if (outcome !== 'busted') {
-      if (unopened.length === 0) lines.push({ label: '复盘：这只箱子已经见底了，下面没有东西', amount: 0, tone: 'note' });
+      if (unopened.length === 0) lines.push({ label: t('复盘：这只箱子已经见底了，下面没有东西'), amount: 0, tone: 'note' });
       else {
         const v = unopened.reduce((s, l) => s + l.items.reduce((a, it) => a + it.value, 0), 0);
-        lines.push({ label: v > 0 ? `复盘：下面还有 ${unopened.length} 层没开，里面的东西值 ${Math.round(v)} 块` : `复盘：下面还有 ${unopened.length} 层，是空的诱饵格`, amount: 0, tone: 'note' });
+        lines.push({ label: v > 0 ? t('复盘：下面还有 {n} 层没开，里面的东西值 {value} 块', { n: unopened.length, value: Math.round(v) }) : t('复盘：下面还有 {n} 层，是空的诱饵格', { n: unopened.length }), amount: 0, tone: 'note' });
       }
     }
   } else {
-    lines.push({ label: '这箱没拍下来', amount: 0, tone: 'note' });
-    lines.push({ label: `事后听说：那只箱子里一共值 ${Math.round(fullValue(boxOf(offer)))} 块`, amount: 0, tone: 'note' });
+    lines.push({ label: t('这箱没拍下来'), amount: 0, tone: 'note' });
+    lines.push({ label: t('事后听说：那只箱子里一共值 {value} 块', { value: Math.round(fullValue(boxOf(offer))) }), amount: 0, tone: 'note' });
   }
 
   // 入账
@@ -322,7 +320,7 @@ export function settle(m: Meta, offer: Offer, job: Job | null, paid = 0): Settle
       const pay = Math.min(m.arrears, income);
       m.arrears -= pay;
       income -= pay;
-      if (pay > 0) lines.push({ label: `先还欠的房租 $${pay}`, amount: 0, tone: 'note' });
+      if (pay > 0) lines.push({ label: t('先还欠的房租 ${pay}', { pay }), amount: 0, tone: 'note' });
     }
     m.cash += income;
     m.earned += total;
@@ -382,10 +380,10 @@ export function nextPrice(m: Meta, id: UpgradeId): number | null {
 export function buyUpgrade(m: Meta, id: UpgradeId): BuyResult {
   const d = upgradeDef(id);
   const price = nextPrice(m, id);
-  if (price === null) return { ok: false, why: '已经是最高级了' };
-  if (m.act < d.act) return { ok: false, why: `第 ${d.act} 幕之后才有门路` };
-  if (m.arrears > 0) return { ok: false, why: '先把欠的房租还上' };
-  if (m.cash < price) return { ok: false, why: `要 $${price}，钱不够` };
+  if (price === null) return { ok: false, why: t('已经是最高级了') };
+  if (m.act < d.act) return { ok: false, why: t('第 {act} 幕之后才有门路', { act: d.act }) };
+  if (m.arrears > 0) return { ok: false, why: t('先把欠的房租还上') };
+  if (m.cash < price) return { ok: false, why: t('要 ${price}，钱不够', { price }) };
   m.cash -= price;
   m.up[id]++;
   if (id === 'ticket') refreshOffers(m);

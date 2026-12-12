@@ -7,6 +7,7 @@
 //   机关 trap：染料弹（听三根线、剪一根）或者水银开关（稳住水银珠）
 // 夜活和黑箱在别人的地盘上：门外有人巡逻（door），到点换班（clock）。巡逻走近有两秒多的脚步声——这时候松手就没事；
 // 人停在门口还在响就涨警觉，涨满破门：这一箱拿出来的东西全没了，再赔一笔打点费。工具、存款、收藏永远不丢。
+import { t } from '@dream/i18n';
 import { ACT, MAT, TUNE } from './content';
 import type { JobKind, TrapKind } from './content';
 import { itemById } from './box';
@@ -233,9 +234,9 @@ function bump(job: Job, level: number): void {
 }
 
 export function doProbe(job: Job, action: ProbeAction, withScope: boolean): Trace {
-  need(job.phase === 'sealed' || job.phase === 'loot', '现在没法探查');
-  need(!busy(job), '手上的动作还没做完');
-  need(job.probesLeft === null || job.probesLeft > 0, '验货的次数用完了');
+  need(job.phase === 'sealed' || job.phase === 'loot', t('现在没法探查'));
+  need(!busy(job), t('手上的动作还没做完'));
+  need(job.probesLeft === null || job.probesLeft > 0, t('验货的次数用完了'));
   const trace = probe(job.box, action, { scope: withScope && job.tools.scope, openLayer: job.layer }, job.r);
   job.busyUntil = job.time + trace.duration;
   job.stats.probes++;
@@ -256,9 +257,9 @@ function cracks(job: Job): void {
 }
 
 export function startLock(job: Job): void {
-  need(job.phase === 'sealed', '锁已经在动了');
-  need(!busy(job), '手上的动作还没做完');
-  need(job.probesLeft === null, '还没拍下来，不能开');
+  need(job.phase === 'sealed', t('锁已经在动了'));
+  need(!busy(job), t('手上的动作还没做完'));
+  need(job.probesLeft === null, t('还没拍下来，不能开'));
   job.phase = 'lock';
 }
 
@@ -268,9 +269,9 @@ export function setHold(job: Job, hold: Hold): void {
     job.hold = 'none';
     return;
   }
-  if (hold === 'drill') need(job.phase === 'lock', '电钻只能钻锁');
-  else if (hold === 'pry' || hold === 'unscrew') need(job.phase === 'plate', '现在没有底板可拆');
-  else need(job.phase === 'jam', '没有卡死的死栓');
+  if (hold === 'drill') need(job.phase === 'lock', t('电钻只能钻锁'));
+  else if (hold === 'pry' || hold === 'unscrew') need(job.phase === 'plate', t('现在没有底板可拆'));
+  else need(job.phase === 'jam', t('没有卡死的死栓'));
   job.hold = hold;
 }
 
@@ -336,7 +337,7 @@ function openLock(job: Job, drilled: boolean): void {
 
 /** 掀绒布：half 0 左、1 右 */
 export function peel(job: Job, half: number): void {
-  need(job.phase === 'loot', '现在没有绒布可掀');
+  need(job.phase === 'loot', t('现在没有绒布可掀'));
   const c = job.covers[job.layer]!;
   if (!c[half]) return;
   c[half] = false;
@@ -345,10 +346,10 @@ export function peel(job: Job, half: number): void {
 }
 
 export function collect(job: Job, itemId: number): Item {
-  need(job.phase === 'loot', '现在拿不了');
+  need(job.phase === 'loot', t('现在拿不了'));
   const it = itemById(job.box, itemId);
-  need(it !== null && !it.collected, '没有这件东西');
-  need(uncovered(job, it!), '还盖着呢');
+  need(it !== null && !it.collected, t('没有这件东西'));
+  need(uncovered(job, it!), t('还盖着呢'));
   it!.collected = true;
   job.table.push(itemId);
   job.streak++;
@@ -363,8 +364,8 @@ export function skim(job: Job, itemId: number): void {
 
 /** 往下撬：开始拆这一层的底板。下面有没有东西，拆开才知道 */
 export function beginPlate(job: Job): void {
-  need(job.phase === 'loot', '现在不能拆底板');
-  need(!busy(job), '手上的动作还没做完');
+  need(job.phase === 'loot', t('现在不能拆底板'));
+  need(!busy(job), t('手上的动作还没做完'));
   job.phase = 'plate';
   job.plate = { progress: 0, pried: false };
   job.streak = 0;
@@ -468,7 +469,7 @@ export function hoverWire(job: Job, wire: number): void {
 }
 
 export function cutWire(job: Job, wire: number): boolean {
-  need(job.phase === 'trap' && job.trap?.kind === 'dye', '没有线可剪');
+  need(job.phase === 'trap' && job.trap?.kind === 'dye', t('没有线可剪'));
   const below = job.box.layers[job.layer + 1]!;
   const pried = job.plate?.pried ?? false;
   if (wire === below.liveWire) {
@@ -667,5 +668,5 @@ export function tick(job: Job, dt: number): void {
 
 /** 这一层往下撬的理由还在不在：材质、层数都不泄露，只给界面一个"下面有没有可拆的底板"的入口 */
 export function describeMat(mat: keyof typeof MAT): string {
-  return MAT[mat].name;
+  return t(MAT[mat].name);
 }

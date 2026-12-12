@@ -6,6 +6,7 @@
 //   ?q=low|mid|high（画质档，渲染器读，见 apps/web/src/main.ts；缺省按设备）
 // 调试：window.__game（state / act / hold / key / find / cheat……；state().quality = 画质档）。
 import type { Renderer, ShapeLayer } from '@dream/engine';
+import { t } from '@dream/i18n';
 import { cell, createCanvasMeasure, createUi } from '@dream/ui';
 import type { Rgba, Ui, UiProbe } from '@dream/ui';
 import {
@@ -32,6 +33,7 @@ import {
   generateBox,
   hoverWire,
   increment,
+  offerTitle,
   parseMeta,
   payAuction,
   peel,
@@ -195,7 +197,7 @@ export class Game implements HudHost {
     o.sound.ambience(0);
     game.attachInput();
     game.layout();
-    if (game.meta.jobs === 0) game.say('接一单试试。按 H 看怎么读一只封着的箱子。', C.brass, 6);
+    if (game.meta.jobs === 0) game.say(t('接一单试试。按 H 看怎么读一只封着的箱子。'), C.brass, 6);
     const benchAct = o.params.get('bench');
     // 只在 fresh=1（内存里的空存档）下认：它用调试口子直接开一单，不该碰到玩家真的存档
     if (benchAct !== null && o.params.get('fresh') === '1') game.benchDemo(Number(benchAct) || 3);
@@ -327,7 +329,7 @@ export class Game implements HudHost {
           this.sound.heartbeat();
         }
       }
-      const text = d.phase === 'approach' ? '脚步近了——松手，别出声' : d.phase === 'listen' ? '有人停在门口听' : d.phase === 'leave' ? '走开了' : d.floor > 0 ? '外面安静。但已经出过岔子了' : '外面安静';
+      const text = d.phase === 'approach' ? t('脚步近了——松手，别出声') : d.phase === 'listen' ? t('有人停在门口听') : d.phase === 'leave' ? t('走开了') : d.floor > 0 ? t('外面安静。但已经出过岔子了') : t('外面安静');
       if (d.phase !== this.lastDoorPhase || text !== this.doorText) {
         this.lastDoorPhase = d.phase;
         this.doorText = text;
@@ -341,7 +343,7 @@ export class Game implements HudHost {
     if (a.leader >= 0) {
       this.auctionCountdown -= dt;
       if (this.auctionCountdown <= 0) {
-        this.say(`落槌：${a.rivals[a.leader]!.name} 拿走了`, C.inkSoft, 2);
+        this.say(t('落槌：{name} 拿走了', { name: t(a.rivals[a.leader]!.name) }), C.inkSoft, 2);
         this.sound.gavel();
         playerPass(a);
         a.result = 'lost';
@@ -357,20 +359,22 @@ export class Game implements HudHost {
     const e = rivalTurn(a);
     if (e.t === 'raise') {
       this.sound.bid(false);
-      this.auctionLine = `${a.rivals[e.rival]!.name}："${['我跟。', '这箱子有点分量。', '别想捡漏。', '再加一口。'][Math.floor(Math.random() * 4)]}"　出到 ${money(e.bid)}`;
+      const quotes = [t('我跟。'), t('这箱子有点分量。'), t('别想捡漏。'), t('再加一口。')];
+      this.auctionLine = t('{name}："{quote}"　出到 {bid}', { name: t(a.rivals[e.rival]!.name), quote: quotes[Math.floor(Math.random() * quotes.length)]!, bid: money(e.bid) });
       this.auctionCountdown = 7;
     } else if (e.t === 'fold') {
-      this.auctionLine = `${a.rivals[e.rival]!.name}："${['太贵了，不跟。', '让给你。', '风险太高。'][Math.floor(Math.random() * 3)]}"`;
+      const quotes = [t('太贵了，不跟。'), t('让给你。'), t('风险太高。')];
+      this.auctionLine = t('{name}："{quote}"', { name: t(a.rivals[e.rival]!.name), quote: quotes[Math.floor(Math.random() * quotes.length)]! });
       this.rivalIn = 0.9;
     } else if (e.t === 'won') {
       this.sound.gavel();
       if (!payAuction(this.meta, a)) {
-        this.say('钱不够付这一口价，流拍了', C.orange, 2.2);
+        this.say(t('钱不够付这一口价，流拍了'), C.orange, 2.2);
         a.result = 'lost';
         this.endAuction();
         return;
       }
-      this.say(`落槌！${money(e.price)} 拍下了——开箱验货`, C.brass, 2.4);
+      this.say(t('落槌！{price} 拍下了——开箱验货', { price: money(e.price) }), C.brass, 2.4);
       this.auctionLine = '';
       this.save();
     }
@@ -416,7 +420,7 @@ export class Game implements HudHost {
         so.gate();
         sc.jolt(0, 0.5);
         sc.flash([0.4, 1, 0.5], 1.2, 0.2, [0.1, 0.4, 0.2]);
-        this.say(`第 ${e.index} / ${e.total} 道落位`, C.green, 1);
+        this.say(t('第 {index} / {total} 道落位', { index: e.index, total: e.total }), C.green, 1);
         break;
       case 'pinSet':
         so.pinSet();
@@ -425,17 +429,17 @@ export class Game implements HudHost {
       case 'pinSlip':
         so.pinSlip();
         sc.jolt(0.3, 0.2);
-        this.say('按歪了——出声了', C.orange, 0.9);
+        this.say(t('按歪了——出声了'), C.orange, 0.9);
         break;
       case 'lockOpen':
         so.lockOpen();
         sc.flash([1, 0.85, 0.5], 2, 0.3);
-        this.say(e.drilled ? '钻开了' : '锁开了', C.brass, 1.2);
+        this.say(e.drilled ? t('钻开了') : t('锁开了'), C.brass, 1.2);
         break;
       case 'peel': {
         so.peel();
         sc.peelCloth(e.layer, e.half);
-        if (e.empty) this.say('这半边是空的', C.inkSoft, 1);
+        if (e.empty) this.say(t('这半边是空的'), C.inkSoft, 1);
         // 绒布掀开，下面的东西一件接一件露出来：各自轻轻响一下
         const shown = job.box.layers[e.layer]!.items.filter((it) => !it.collected && coverOf(it) === e.half);
         shown.forEach((it, i) => this.at(0.16 + i * 0.14, () => so.one({ t: i, kind: it.mat === 'liquid' ? 'slosh' : 'impact', mat: it.mat, mass: it.mass / it.pieces, speed: 0.3, gain: it.mat === 'cash' ? 0.3 : 0.22, ring: it.mat === 'glass' ? 0.4 : 0.1, layer: 0, pan: it.px * 0.5 }, shell)));
@@ -453,31 +457,47 @@ export class Game implements HudHost {
           sc.sparks([1, 0.85, 0.4], 70, [0, 0.3, 0], 1.6);
           this.shake = Math.max(this.shake, 0.006);
           this.freeze = 0.16;
-          this.say(`✨ ${it.secret ? '不在清单上的私藏：' : '稀世货：'}${it.name}　${money(it.value)}`, it.secret ? C.violet : C.brass, 2.6);
-        } else this.say(`${MAT_ICON[it.mat]} ${it.name}${it.cracked ? '（裂了）' : ''}${it.stained ? '（染了）' : ''}　+${money(it.value)}`, it.grade === 1 ? C.brass : C.ink, 1.3);
+          this.say(
+            it.secret
+              ? t('✨ 不在清单上的私藏：{name}　{value}', { name: t(it.name), value: money(it.value) })
+              : t('✨ 稀世货：{name}　{value}', { name: t(it.name), value: money(it.value) }),
+            it.secret ? C.violet : C.brass,
+            2.6,
+          );
+        } else {
+          const itemLabel =
+            it.cracked && it.stained
+              ? t('{name}（裂了）（染了）', { name: t(it.name) })
+              : it.cracked
+                ? t('{name}（裂了）', { name: t(it.name) })
+                : it.stained
+                  ? t('{name}（染了）', { name: t(it.name) })
+                  : t(it.name);
+          this.say(t('{icon} {name}　+{value}', { icon: MAT_ICON[it.mat], name: itemLabel, value: money(it.value) }), it.grade === 1 ? C.brass : C.ink, 1.3);
+        }
         if (it.secret && job.kind === 'commission') this.secretAsk = it;
         break;
       }
       case 'crack':
         so.one({ t: 0, kind: 'crack', mat: 'glass', mass: 0.3, speed: 1, gain: 0.8, ring: 0.3, layer: 0, pan: 0 }, shell);
         this.shake = Math.max(this.shake, 0.004);
-        this.say('里面有东西被震裂了！', C.red, 2);
+        this.say(t('里面有东西被震裂了！'), C.red, 2);
         break;
       case 'solid':
         so.solid();
         this.shake = Math.max(this.shake, 0.012);
-        this.say('底是实心的——白忙一场', C.orange, 2.2);
+        this.say(t('底是实心的——白忙一场'), C.orange, 2.2);
         break;
       case 'jam':
         so.solid();
-        this.say(`机械死栓落下，卡死了。热切割要 ${money(e.fee)}`, C.red, 2.6);
+        this.say(t('机械死栓落下，卡死了。热切割要 {fee}', { fee: money(e.fee) }), C.red, 2.6);
         break;
       case 'torchDone':
         so.plateOff();
         break;
       case 'trap':
         so.heard();
-        this.say(e.kind === 'dye' ? '底板下面是染料弹！' : '底板上有水银开关！', C.red, 2.2);
+        this.say(e.kind === 'dye' ? t('底板下面是染料弹！') : t('底板上有水银开关！'), C.red, 2.2);
         break;
       case 'pulse':
         so.pulse(e.amp);
@@ -486,12 +506,12 @@ export class Game implements HudHost {
       case 'mercuryTrip':
         so.alarm();
         this.shake = Math.max(this.shake, 0.01);
-        this.say(job.door !== null ? '水银开关响了！把人招来了' : '水银开关响了！街坊都听见了', C.red, 2.4);
+        this.say(job.door !== null ? t('水银开关响了！把人招来了') : t('水银开关响了！街坊都听见了'), C.red, 2.4);
         break;
       case 'trapSafe':
         so.cut(true);
         sc.flash([0.4, 1, 0.5], 1.6, 0.3);
-        this.say(e.kind === 'dye' ? '剪对了' : '稳住了', C.green, 1.2);
+        this.say(e.kind === 'dye' ? t('剪对了') : t('稳住了'), C.green, 1.2);
         break;
       case 'dyeBlast':
         so.cut(false);
@@ -499,17 +519,23 @@ export class Game implements HudHost {
         sc.flash([0.7, 0.2, 1], 7, 0.7);
         sc.sparks([0.75, 0.25, 1], 120, [0, 0.25, 0], 2.2);
         this.shake = Math.max(this.shake, 0.03);
-        this.say(`剪错了！染料弹炸了：这一层折了 ${money(e.layerLoss)}${e.tableLoss > 0 ? `，桌上的折了 ${money(e.tableLoss)}` : ''}`, C.violet, 3.2);
+        this.say(
+          e.tableLoss > 0
+            ? t('剪错了！染料弹炸了：这一层折了 {layer}，桌上的折了 {table}', { layer: money(e.layerLoss), table: money(e.tableLoss) })
+            : t('剪错了！染料弹炸了：这一层折了 {layer}', { layer: money(e.layerLoss) }),
+          C.violet,
+          3.2,
+        );
         break;
       case 'layerOpen':
         if (e.layer > 0) {
           so.plateOff();
-          this.say(`第 ${e.layer + 1} 层`, C.brass, 1.2);
+          this.say(t('第 {layer} 层', { layer: e.layer + 1 }), C.brass, 1.2);
         }
         break;
       case 'steps':
         this.stepIn = 0;
-        this.say('门外有脚步声', C.orange, 1.6);
+        this.say(t('门外有脚步声'), C.orange, 1.6);
         break;
       case 'listen':
         this.heartIn = 0;
@@ -519,7 +545,7 @@ export class Game implements HudHost {
       case 'heard':
         so.heard();
         this.shake = Math.max(this.shake, 0.006);
-        this.say('被听见了！', C.red, 1);
+        this.say(t('被听见了！'), C.red, 1);
         break;
       case 'end':
         so.setLoop('none', false);
@@ -531,7 +557,7 @@ export class Game implements HudHost {
           sc.clearTable();
           this.endIn = 1.3;
         } else {
-          if (e.outcome === 'timeout') this.say('换班了——带着桌上的东西走', C.cyan, 2);
+          if (e.outcome === 'timeout') this.say(t('换班了——带着桌上的东西走'), C.cyan, 2);
           this.endIn = e.outcome === 'timeout' ? 1.2 : 0.35;
         }
         break;
@@ -730,7 +756,7 @@ export class Game implements HudHost {
     if (this.secretAsk !== null) {
       if (name === 'skim') skim(job, this.secretAsk.id);
       else if (name !== 'declare') return false;
-      this.say(name === 'skim' ? '收进了自己的口袋' : '记在了清单上', name === 'skim' ? C.violet : C.green, 1.3);
+      this.say(name === 'skim' ? t('收进了自己的口袋') : t('记在了清单上'), name === 'skim' ? C.violet : C.green, 1.3);
       this.secretAsk = null;
       this.sound.click();
       return true;
@@ -799,13 +825,13 @@ export class Game implements HudHost {
       case 'bid':
         if (a === null || a.result !== null || a.leader === -1) return false;
         if ((a.leader === -2 ? a.bid : a.bid + increment(a.bid)) > this.meta.cash) {
-          this.say('钱不够加这一口', C.orange, 1.2);
+          this.say(t('钱不够加这一口'), C.orange, 1.2);
           return false;
         }
         playerRaise(a);
         this.sound.bid(true);
         this.cells.bid.set(money(a.bid));
-        this.auctionLine = '你出了价，对手在掂量……';
+        this.auctionLine = t('你出了价，对手在掂量……');
         this.rivalIn = 1.1 + Math.random() * 0.8;
         return true;
       case 'claim':
@@ -835,7 +861,7 @@ export class Game implements HudHost {
     this.lastTally = -1;
     this.endIn = -1;
     this.lastDoorPhase = '';
-    this.doorText = job.door !== null ? '外面安静' : '';
+    this.doorText = job.door !== null ? t('外面安静') : '';
     for (const k of Object.keys(this.holds)) this.holds[k] = false;
     for (const b of this.cells.bands) b.set(0);
     this.scene.setBox(job.box);
@@ -845,10 +871,10 @@ export class Game implements HudHost {
     this.sound.click();
     if (auction !== null) {
       this.cells.bid.set(money(auction.bid));
-      this.auctionLine = `起拍 ${money(auction.bid)}。先验货——只有 ${job.probesLeft} 次。`;
+      this.auctionLine = t('起拍 {bid}。先验货——只有 {n} 次。', { bid: money(auction.bid), n: job.probesLeft ?? 0 });
       this.rivalIn = 6;
       this.auctionCountdown = 7;
-    } else this.say(job.door !== null ? '夜里。门外有人巡逻，到点换班。' : offer.title, job.door !== null ? C.cyan : C.ink, 2.2);
+    } else this.say(job.door !== null ? t('夜里。门外有人巡逻，到点换班。') : offerTitle(offer), job.door !== null ? C.cyan : C.ink, 2.2);
     this.save();
     this.dirty = true;
   }
@@ -964,7 +990,7 @@ export class Game implements HudHost {
     this.sound.unlock();
     if (code === 'KeyM') {
       const muted = this.sound.toggleMute();
-      this.say(muted ? '静音' : '声音开', C.inkSoft, 0.9);
+      this.say(muted ? t('静音') : t('声音开'), C.inkSoft, 0.9);
       return;
     }
     if (code === 'Escape') {
