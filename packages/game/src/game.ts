@@ -6,7 +6,7 @@
 //   ?q=low|mid|high（画质档，渲染器读，见 apps/web/src/main.ts；缺省按设备）
 // 调试：window.__game（state / act / hold / key / find / cheat……；state().quality = 画质档）。
 import type { Renderer, ShapeLayer } from '@dream/engine';
-import { t } from '@dream/i18n';
+import { isSourceLanguage, t } from '@dream/i18n';
 import { cell, createCanvasMeasure, createUi } from '@dream/ui';
 import type { Rgba, Ui, UiProbe } from '@dream/ui';
 import {
@@ -473,7 +473,8 @@ export class Game implements HudHost {
                 : it.stained
                   ? t('{name}（染了）', { name: t(it.name) })
                   : t(it.name);
-          this.say(t('{icon} {name}　+{value}', { icon: MAT_ICON[it.mat], name: itemLabel, value: money(it.value) }), it.grade === 1 ? C.brass : C.ink, 1.3);
+          const sep = isSourceLanguage() ? '　' : '  ';
+          this.say(`${MAT_ICON[it.mat]} ${itemLabel}${sep}+${money(it.value)}`, it.grade === 1 ? C.brass : C.ink, 1.3);
         }
         if (it.secret && job.kind === 'commission') this.secretAsk = it;
         break;
